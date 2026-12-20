@@ -6,13 +6,14 @@ import { NutrientSummary } from '../components/NutrientSummary'
 import { variantNutrients, weekdays } from '../domain/diet'
 import { useAppStore } from '../store/app-store'
 import { addYears, patientDiets, resolveEnergyTarget } from '../domain/clinical'
+import { patientForPlanView } from '../domain/plan-check'
 import { DietActions } from '../components/DietActions'
 
 export function PatientPlan({ preview = false }: { preview?: boolean }) {
   const { draft, patients, diets, measurements, selectedPatientId, selectPatient, selectedPatientDietId, selectPatientDiet } = useAppStore()
   const [weekday, setWeekday] = useState((new Date().getDay() + 6) % 7)
   const [variantId, setVariantId] = useState('')
-  const patient = patients.find(p => p.id === selectedPatientId) ?? patients[0]
+  const patient = patientForPlanView(patients, { preview, planPatientId: draft.patientId, selectedPatientId })
   const available = patientDiets(diets, patient?.id ?? '').sort((a, b) => b.startsOn.localeCompare(a.startsOn))
   const diet = preview ? draft : available.find(d => d.id === selectedPatientDietId) ?? available.find(d => d.id === patient?.assignedDietId) ?? available[0]
   const day = diet?.days.find(d => d.weekday === weekday)

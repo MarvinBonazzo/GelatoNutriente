@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createDiet } from '../domain/diet'
+import { reuseUnchanged } from '../domain/reuse-unchanged'
 import type { Appointment, Diet, Food, Measurement, Patient, ShoppingList, StudioProfile } from '../domain/models'
 import { repositories } from '../repositories'
 
@@ -61,9 +62,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ patients, diets, shoppingLists, measurements, appointments, studio, foods: foods.sort((a, b) => a.name.localeCompare(b.name, 'it')) })
   },
   editDraft(change) {
-    const draft = structuredClone(get().draft)
+    const previous = get().draft
+    const draft = structuredClone(previous)
     change(draft)
-    set({ draft, dirty: true })
+    // Untouched meals and days keep their identity: the editor neither adds them up nor draws them again.
+    set({ draft: reuseUnchanged(previous, draft), dirty: true })
   },
   setDraft(draft, dirty = false) { set({ draft: structuredClone(draft), dirty }) },
   async saveDraft(status) {
@@ -76,7 +79,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ notice: saved.status === 'assigned' ? 'Piano salvato e assegnato al paziente.' : 'Piano salvato in questo browser.' })
   },
   async savePatient(patient) { await repositories.patients.save(patient); await get().refresh(); set({ notice: 'Paziente salvato.' }) },
-  async saveFood(food) { await repositories.foods.save(food); await get().refresh(); set({ notice: 'Alimento aggiunto al catalogo.' }) },
+  async saveFood(food) { await repositories.foods.save(food); await get().refresh(); set({ notice: 'Alimento salvato nel catalogo.' }) },
   async saveShoppingList(list) { await repositories.saveShoppingList(list); await get().refresh(); set({ notice: 'Lista della spesa generata e salvata.' }) },
   async checkShoppingItem(listId, generationId, foodId, checked) {
     await repositories.setShoppingItemChecked(listId, generationId, foodId, checked)

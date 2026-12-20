@@ -78,6 +78,13 @@ export function ageOnDate(birthDate: string, date = today()) {
 
 type EnergyPatient = Pick<Patient, 'id' | 'birthDate' | 'heightCm' | 'sexForFormula' | 'initialAssessment' | 'anthropometryContext' | 'energyProfile'>
 
+export function latestWeightKg(patient: Pick<Patient, 'id' | 'initialAssessment'>, measurements: Measurement[], date = today()) {
+  const latest = measurements
+    .filter(m => m.patientId === patient.id && m.date <= date && m.weightKg !== undefined)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt))[0]
+  return latest?.weightKg ?? patient.initialAssessment?.weightKg
+}
+
 function energyInputs(patient: EnergyPatient, measurements: Measurement[], date: string) {
   if (!patient.birthDate) throw new Error('Indica la data di nascita.')
   const age = ageOnDate(patient.birthDate, date)
@@ -85,10 +92,7 @@ function energyInputs(patient: EnergyPatient, measurements: Measurement[], date:
   if (patient.anthropometryContext === 'pregnancy') throw new Error('In gravidanza la stima automatica è sospesa: serve una valutazione specifica.')
   if (patient.anthropometryContext === 'altered-composition') throw new Error('Con composizione corporea o fluidi alterati la stima automatica è sospesa.')
   const heightCm = patient.heightCm ?? patient.initialAssessment?.heightCm
-  const latestWeight = measurements
-    .filter(m => m.patientId === patient.id && m.date <= date && m.weightKg !== undefined)
-    .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt))[0]
-  const weightKg = latestWeight?.weightKg ?? patient.initialAssessment?.weightKg
+  const weightKg = latestWeightKg(patient, measurements, date)
   if (!weightKg || !Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 1000) throw new Error('Inserisci il peso della prima visita o una misurazione recente.')
   return { age, weightKg, heightCm, sex: patient.sexForFormula, profile: patient.energyProfile ?? {} }
 }

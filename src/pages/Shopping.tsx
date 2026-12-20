@@ -5,7 +5,7 @@ import { weekdays } from '../domain/diet'
 import { patientDiets } from '../domain/clinical'
 import { createShoppingRecord, defaultShoppingRange, generateShoppingList, shoppingDays, type ShoppingItem } from '../domain/shopping'
 import type { Diet, ShoppingList } from '../domain/models'
-import { format } from '../components/NutrientSummary'
+import { format } from '../domain/format'
 import { useAppStore } from '../store/app-store'
 
 const dateLabel = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', timeZone: 'UTC' })

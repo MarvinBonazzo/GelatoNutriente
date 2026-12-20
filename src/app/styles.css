@@ -139,6 +139,35 @@ main { padding: 36px 40px 0; max-width: 1500px; margin: 0 auto; min-height: calc
 .nutrients { border: 1px solid #d8e6da; background: #edf4ed; border-radius: 10px; padding: 16px 18px; margin-bottom: 19px; }
 .nutrient-heading { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #4e6e55; margin-bottom: 15px; gap: 10px; }
 .nutrient-heading .eyebrow { font-size: 14px; letter-spacing: 1px; color: #6b8b6a; }
+.food-picker { display: grid; gap: 11px; padding: 15px; border: 1px solid var(--line); border-radius: 10px; }
+.food-picker h4 { font-size: 15px; }
+.food-picker h4 span { margin-left: 5px; padding: 1px 8px; border-radius: 20px; background: #edf4ed; color: #365f49; font-size: 12px; }
+.food-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; margin: 0; padding: 0; overflow-y: auto; }
+.food-chips li { display: inline-flex; align-items: center; gap: 2px; padding-left: 10px; border: 1px solid #d8e6da; border-radius: 20px; background: #f8fbf6; font-size: 13px; }
+.food-chips button { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.picker-results { display: grid; gap: 2px; max-height: 260px; overflow-y: auto; }
+.picker-results .inline-check { padding: 5px 2px; font-weight: 400; }
+.picker-results small { color: var(--muted); }
+.bulk-exclusion { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.bulk-exclusion .button, .to-check .text-link { justify-self: start; }
+.shopping-warning.to-check { display: grid; gap: 8px; }
+.to-check-names { max-height: 110px; overflow-y: auto; }
+.how-calculated { display: inline-flex; align-items: center; gap: 4px; width: fit-content; min-height: 24px; padding: 2px 0; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; vertical-align: middle; }
+.macro-target-caption .how-calculated { margin-left: 8px; }
+.explanation ol, .explanation ul { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
+.explanation ol li { padding: 13px 15px; border: 1px solid #d8e6da; border-radius: 10px; background: #f8fbf6; }
+.explanation dl { display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: 5px 14px; margin: 9px 0 0; font-size: 14px; line-height: 1.5; }
+.explanation dt { color: var(--muted); }
+.explanation dd { margin: 0; overflow-wrap: anywhere; }
+.explanation .result { font-weight: 600; color: #315b43; }
+.explanation p, .explanation-sources { font-size: 13.5px; line-height: 1.6; color: #53695a; }
+.explanation-sources ul { gap: 5px; margin-top: 6px; }
+.explanation-sources a, .intake-warnings a { color: var(--green); }
+.intake-warnings { margin: 14px 0; padding: 12px 15px; border-left: 3px solid #b98a3c; border-radius: 7px; background: #faf5e9; color: #6b5128; font-size: 13.5px; line-height: 1.55; }
+.intake-warnings summary { cursor: pointer; font-weight: 600; }
+.intake-warnings ul { list-style: none; display: grid; gap: 11px; margin: 12px 0; padding: 0; }
+.intake-warnings li { display: grid; gap: 3px; }
+.intake-warnings li a { font-size: 12.5px; }
 .daily-energy-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid #d5e1d3; }
 .daily-energy-summary > div { display: grid; gap: 4px; }
 .daily-energy-summary span { color: #647c63; font-size: 12px; }
@@ -198,6 +227,19 @@ main { padding: 36px 40px 0; max-width: 1500px; margin: 0 auto; min-height: calc
 .generator-review summary { cursor: pointer; font-weight: 600; color: #48624f; }
 .generator-review ul { margin: 12px 0 0 18px; display: grid; gap: 8px; }
 .generator-review li, .generator-review p { color: var(--muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.data-status { display: inline-block; padding: 1px 7px; border-radius: 20px; background: #f4ecd8; color: #6b5128; font-size: 12px; }.data-status.verified { background: #dfeee2; color: #2f5a41; }
+.allergen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 14px; }
+.variety-rules .form-stack { margin-top: 12px; }
+.variety-rules table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.variety-rules th { padding: 5px 8px 5px 0; text-align: left; font-weight: 500; color: #48624f; }
+.variety-rules td { width: 92px; padding: 3px 0 3px 8px; }
+.variety-rules td input { width: 100%; }
+.meal-reason { padding: 9px 18px; color: var(--muted); font-size: 12.5px; }
+.meal-reason summary { cursor: pointer; width: fit-content; }
+.meal-reason p { margin-top: 5px; line-height: 1.55; }
+.target-report p { font-size: 14px; line-height: 1.65; }
+.target-report ul { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0; }
+.target-report li { display: grid; gap: 3px; padding: 11px 14px; border-left: 3px solid #b98a3c; border-radius: 7px; background: #faf5e9; color: #6b5128; font-size: 14px; line-height: 1.5; }
 .question-number { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 7px; border-radius: 50%; background: #e7efe5; color: #537752; font-size: 12px; }
 .day-card { display: grid; gap: 15px; }
 .meal-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; transition: border-color .15s; }.meal-card.selected { border-color: #96b4a0; }
