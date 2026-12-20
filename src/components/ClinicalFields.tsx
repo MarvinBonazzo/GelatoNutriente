@@ -8,6 +8,7 @@ import { useAppStore } from '../store/app-store'
 import { AnthropometryPanel } from './AnthropometryPanel'
 import { format } from '../domain/format'
 import { EnergyCalculator } from './EnergyCalculator'
+import { FoodPicker } from './FoodPicker'
 
 export type ClinicalProfile = Pick<Patient, 'initialAssessment' | 'anthropometryContext' | 'birthDate' | 'heightCm' | 'sexForFormula' | 'targetWeight' | 'energyProfile' | 'intake' | 'medications'>
 
@@ -60,8 +61,8 @@ export function ClinicalFields({ value, onChange, patientId }: { patientId?: str
 
     <details className="form-section"><summary>Questionario alimentare e stile di vita · {intakeQuestions.length} domande</summary><div className="form-stack">
       {intakeQuestions.map(([key, label], index) => <label key={key}><span className="question-number">{index + 1}</span>{label}<textarea rows={2} maxLength={3000} value={intake[key] ?? ''} onChange={e => onChange({ ...value, intake: { ...intake, [key]: e.target.value } })} /></label>)}
-      <label>Alimenti preferiti nel generatore<select multiple size={8} value={intake.preferredFoodIds} onChange={e => onChange({ ...value, intake: { ...intake, preferredFoodIds: [...e.target.selectedOptions].map(o => o.value) } })}>{foods.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
-      <label>Alimenti esclusi dal generatore<select multiple size={8} value={intake.excludedFoodIds} onChange={e => onChange({ ...value, intake: { ...intake, excludedFoodIds: [...e.target.selectedOptions].map(o => o.value) } })}>{foods.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label><p className="field-hint">Selezione multipla: usa Ctrl/Cmd sul computer. Le esclusioni selezionate sono vincoli del generatore; allergie e testo libero richiedono una verifica del nutrizionista.</p>
+      <FoodPicker title="Alimenti preferiti" hint="Il generatore li propone più spesso, senza farli diventare l’unica scelta." foods={foods} chosen={intake.preferredFoodIds} conflicting={intake.excludedFoodIds} conflictNote="Sono anche tra gli esclusi, quindi non verranno proposti:" onChange={preferredFoodIds => onChange({ ...value, intake: { ...intake, preferredFoodIds } })} />
+      <FoodPicker title="Alimenti esclusi" hint="Il generatore non li usa mai. Allergie e testo libero scritti sopra non vengono interpretati: decidi tu che cosa escludere." foods={foods} chosen={intake.excludedFoodIds} bulk onChange={excludedFoodIds => onChange({ ...value, intake: { ...intake, excludedFoodIds } })} />
     </div></details>
     <details className="form-section"><summary>Farmaci e metabolismo</summary><div className="form-stack">
       <p className="field-hint">Catalogo iniziale limitato a {medicationEffects.length} principi attivi. Le schede segnalano possibili effetti descritti nelle fonti; non attribuiscono la causa delle misurazioni e non suggeriscono modifiche alla terapia.</p>

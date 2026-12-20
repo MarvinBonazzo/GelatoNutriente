@@ -98,3 +98,11 @@ Le modifiche sono disponibili nella cartella locale. Nessun commit, push o deplo
 - Le soglie e i fattori sono stati riletti alla fonte nella stessa data. Per Harris–Benedict e Schofield la pubblicazione originale non era leggibile: i coefficienti non sono stati cambiati e la spiegazione lo dichiara.
 - Provati nel browser con un paziente sintetico: obiettivo manuale di 1300 kcal, avvisi nella finestra del generatore e nell’editor, spiegazione aperta sopra un’altra finestra e sua chiusura.
 - Limite: il confronto delle proteine usa il peso attuale. Con un peso molto alto il valore per kg va interpretato dal professionista, e il messaggio lo ricorda.
+
+## Fase 2, intervento 5: preferiti ed esclusi (20 dicembre 2026)
+
+- `npm run check` passato: 175 test in 15 file (prima 170 in 14). Bundle principale 662 kB (prima 658 kB).
+- Prima gli alimenti si sceglievano in due elenchi a selezione multipla: un clic senza Ctrl/Cmd cancellava tutte le scelte precedenti senza avviso. Ora ogni clic cambia un solo alimento e le scelte fatte restano visibili.
+- Nuova esclusione in blocco per i 14 allergeni, carne e pesce. È sempre una scelta esplicita del professionista: il testo su allergie e patologie non viene letto. Con “latte”, per esempio, 27 alimenti vengono proposti e 51 sono segnalati come “da controllare sull’etichetta”.
+- Provati nel browser: ricerca, aggiunta, esclusione in blocco e apertura di una spiegazione sopra la scheda del paziente senza perdere i dati.
+- Limite: un alimento aggiunto al catalogo dopo un’esclusione in blocco non viene escluso da solo; l’app lo ricorda nel modulo.

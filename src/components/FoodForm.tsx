@@ -31,7 +31,7 @@ export function FoodForm({ food, onSaved, onCancel }: { food?: Food; onSaved: ()
         ...food, id: food?.id ?? id(), createdAt: food?.createdAt ?? now(), updatedAt: now(), isCustom: food?.isCustom ?? true,
         name: text('name'), category: text('category') as FoodCategory, preparation: text('preparation'), source: text('source') || (verified ? '' : 'Inserimento manuale'),
         per100g: Object.fromEntries([...macroFields.map(([key]) => [key, Number(text(key))]), ...nutrientDetailKeys.filter(key => text(key)).map(key => [key, Number(text(key))])]) as unknown as Nutrients,
-        kind: kind || undefined,
+        kind: kind || undefined, fallback: data.has('fallback') || undefined,
         serving: filled ? Object.fromEntries(portion.map(([key, value]) => [key, Number(value)])) as unknown as FoodServing : undefined,
         allergens: allergens.length || data.has('allergens-none') ? allergens : undefined,
         allergensToCheck: data.has('allergens-to-check') || undefined,
@@ -49,7 +49,8 @@ export function FoodForm({ food, onSaved, onCancel }: { food?: Food; onSaved: ()
     <fieldset><legend>Altri valori per 100 g, se li conosci</legend><div className="form-grid">{nutrientDetailKeys.map(key => <label key={key}>{detailFields[key]}<input name={key} type="number" min="0" max={key === 'sodiumMg' ? 40000 : 100} step="any" defaultValue={food?.per100g[key]} placeholder="Non noto" /></label>)}</div><p className="field-hint">Lascia vuoto ciò che non conosci: un campo vuoto viene mostrato come “non noto”, mai come zero.</p></fieldset>
     <fieldset><legend>Uso nel generatore</legend><label>Che cos’è questo alimento?<select required value={kind} onChange={event => setKind(event.target.value as FoodKind)}><option value="" disabled>Scegli…</option>{Object.entries(foodKinds).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}</select></label>
       {standard && <><p className="field-hint">Porzione standard: {standard.typical} g, da {standard.min} a {standard.max} g. Compila i campi solo se vuoi cambiarla. <a href={servingSource.url} target="_blank" rel="noreferrer">Fonte della porzione</a>; minimo e massimo sono limiti operativi dell’app.</p>
-        <div className="form-grid" key={kind}>{servingFields.map(([key, label]) => <label key={key}>{label}<input name={`serving-${key}`} type="number" min="1" max="10000" step="1" defaultValue={kind === food?.kind ? food?.serving?.[key] : undefined} placeholder={String(standard[key])} /></label>)}</div></>}</fieldset>
+        <div className="form-grid" key={kind}>{servingFields.map(([key, label]) => <label key={key}>{label}<input name={`serving-${key}`} type="number" min="1" max="10000" step="1" defaultValue={kind === food?.kind ? food?.serving?.[key] : undefined} placeholder={String(standard[key])} /></label>)}</div>
+        <label className="inline-check"><input type="checkbox" name="fallback" defaultChecked={food?.fallback} />Seconda scelta: proponilo solo se è tra i preferiti o se mancano gli altri</label></>}</fieldset>
     <details className="form-section" open={!!food?.allergens?.length}><summary>Allergeni</summary><div className="form-stack">
       <p className="field-hint">Sono i 14 gruppi del <a href={allergenSource.url} target="_blank" rel="noreferrer">{allergenSource.label}</a>. Se non selezioni nulla l’alimento risulta “allergeni non indicati”.</p>
       <div className="allergen-grid">{allergenIds.map(allergen => <label className="inline-check" key={allergen}><input type="checkbox" name={`allergen-${allergen}`} defaultChecked={food?.allergens?.includes(allergen)} />{allergenLabels[allergen]}</label>)}</div>
