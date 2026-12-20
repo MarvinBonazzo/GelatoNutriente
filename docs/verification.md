@@ -121,7 +121,7 @@ Le modifiche sono disponibili nella cartella locale. Nessun commit, push o deplo
 - Circa 315 kB dei 379 sono React, Dexie e il router: scendere molto sotto richiederebbe di sostituirli.
 - Dopo 2,5 secondi le altre pagine vengono scaricate in sottofondo. PDF, grafici e generatore richiedono invece la connessione al primo uso. Se una parte non si carica compare un messaggio e il piano aperto resta in memoria.
 - Provata in un browser reale la migrazione di un archivio creato nel formato della versione 0.7 (Dexie 2 → 4): alimento modificato, alimento personale e paziente conservati.
-- Non provato: il comportamento con la connessione assente.
+- Connessione assente, provata con la pagina già aperta: le altre sezioni si aprono, il piano si modifica e si salva; generatore, PDF e grafico mostrano un avviso se non erano mai stati usati. A freddo, senza rete, l’app non si apre.
 
 ## Fase 2, intervento 7: meno ricalcoli nell’editor (20 dicembre 2026)
 
@@ -138,3 +138,10 @@ Misura su un piano di 7 giorni con 2 varianti, 249 alimenti in catalogo e 100 mo
 
 - Sul computer di prova l’editor era già fluido (sotto i 16 ms di un fotogramma): il guadagno conta soprattutto su tablet e computer lenti, non misurati.
 - Le stesse 23 azioni (porzioni, pasti, varianti, copia del giorno, alternativa, salvataggio) eseguite sulla versione precedente e sulla nuova danno a ogni passo testi, campi e totali identici. Piano salvato e riletto dopo il ricaricamento.
+
+## Fase 2, verifica finale (20 dicembre 2026)
+
+- `npm run check` passato: 181 test in 17 file (97 prima della fase 2); JavaScript iniziale 380 kB (614 kB prima della fase 2).
+- Provati nel browser integrato dell’app desktop: generazione a 1.900 kcal (sette giorni fra 1.896 e 1.901 kcal), PDF della dieta, grafico del peso, salvataggio e rilettura.
+- Fonti e licenze dei valori nutrizionali: [nutrition-sources.md](nutrition-sources.md).
+- Non provati: Safari, Firefox, tablet e smartphone reali, un PDF con il logo dopo l’intervento 6, archivi con centinaia di pazienti.
