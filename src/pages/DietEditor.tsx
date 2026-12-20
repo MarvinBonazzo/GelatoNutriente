@@ -1,31 +1,26 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { ArrowDown, Check, CheckCheck, Columns2, Copy, CopyPlus, Eye, FilePlus2, Plus, Save, Sparkles, Trash2, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { isSaveShortcut } from '../app/keyboard'
 import { cloneVariant, createDiet, createPortion, id, sampleDiet, variantNutrients, weekdays } from '../domain/diet'
-import type { DayVariant, Diet, DietDay, Food, Meal } from '../domain/models'
+import type { DayVariant, Diet, Food, Meal } from '../domain/models'
 import { useAppStore } from '../store/app-store'
 import { DayCard } from '../components/DayCard'
 import { FoodCatalog } from '../components/FoodCatalog'
 import { NutrientSummary } from '../components/NutrientSummary'
-import { format } from '../domain/format'
 import { Modal } from '../components/Modal'
 import { LoadBoundary } from '../components/LoadBoundary'
 import { DietActions } from '../components/DietActions'
 import { DietGenerator } from '../components/DietGenerator'
 import { DuplicateDialog } from '../components/DuplicateDialog'
 import { VariantsDialog } from '../components/VariantsDialog'
+import { dayTabId, WeekTabs } from '../components/WeekTabs'
 import { estimateEnergyNeeds, resolveEnergyTarget } from '../domain/clinical'
 import { explainTarget } from '../domain/explain'
 import { personForWarnings, planWarnings } from '../domain/intake-warnings'
 import { IntakeWarnings } from '../components/IntakeWarnings'
 
 const PatientForm = lazy(() => import('../components/PatientForm').then(module => ({ default: module.PatientForm })))
-
-const DayTab = memo(function DayTab({ day, selected, onSelect }: { day: DietDay; selected: boolean; onSelect: (weekday: number) => void }) {
-  const kcal = variantNutrients(day.variants.find(v => v.id === day.defaultVariantId)!).kcal
-  return <button role="tab" aria-selected={selected} className={selected ? 'active' : ''} onClick={() => onSelect(day.weekday)}><span>{weekdays[day.weekday]}</span><small>{kcal ? `${format(kcal)} kcal` : 'Da compilare'}</small></button>
-})
 
 export function DietEditor() {
   const { draft, dirty, diets, patients, foods, measurements, editDraft, setDraft, saveDraft } = useAppStore()
@@ -116,8 +111,8 @@ export function DietEditor() {
     </section>
     {!diets.length && <div className="example-strip"><span><Sparkles size={17} />Il primo piano? Puoi compilarlo da zero o esplorare un esempio.</span><button onClick={() => replaceDraft(sampleDiet(foods), true)}>Carica esempio <span aria-hidden>↗</span></button></div>}
     <div className="week-caption"><h2>La settimana</h2><span>{filledDays} di 7 giorni compilati</span></div>
-    <div className="week-tabs" role="tablist" aria-label="Giorni della settimana">{draft.days.map(d => <DayTab key={d.id} day={d} selected={d.weekday === weekday} onSelect={selectDay} />)}</div>
-    <div className="editor-layout"><div className="editor-main">
+    <WeekTabs label="Giorni della settimana" panelId="giorno-piano" weekday={weekday} days={draft.days} onSelect={selectDay} />
+    <div className="editor-layout"><div className="editor-main" role="tabpanel" id="giorno-piano" aria-labelledby={dayTabId('giorno-piano', weekday)}>
       <div className="day-heading"><div><h2>{weekdays[weekday]}</h2><span>{variant.meals.length} pasti · {day.variants.length} {day.variants.length === 1 ? 'variante' : 'varianti'}</span></div><label className="copy-day"><Copy size={15} /><select aria-label="Copia giornata in" value="" onChange={e => copyDay(Number(e.target.value))}><option value="" disabled>Copia giornata in…</option>{weekdays.map((name, i) => i !== weekday && <option value={i} key={name}>{name}</option>)}</select></label></div>
       <div className="variant-bar"><div className="variant-tabs" aria-label="Varianti del giorno">{day.variants.map(v => <button key={v.id} aria-pressed={variant.id === v.id} className={variant.id === v.id ? 'active' : ''} onClick={() => { setVariantId(v.id); setMealId('') }}>{v.id === day.defaultVariantId && <Check size={13} />}{v.name}</button>)}<button className="variant-add" onClick={duplicateVariant}><Plus size={15} />Variante</button>{day.variants.length > 1 && <button className="variant-add" onClick={() => setModal('variants')}><Columns2 size={15} />Confronta</button>}</div></div>
       <div className="variant-meta"><label><span className="sr-only">Nome variante</span><input aria-label="Nome variante" maxLength={60} value={variant.name} onChange={e => updateVariant(v => { v.name = e.target.value })} /></label>{variant.id !== day.defaultVariantId ? <button className="text-link" onClick={() => editDraft(d => { d.days.find(d => d.id === day.id)!.defaultVariantId = variant.id })}>Usa come principale</button> : <span><CheckCheck size={14} />Principale</span>}{day.variants.length > 1 && <button className="icon-button" aria-label="Elimina variante" onClick={() => { if (!window.confirm(`Eliminare la variante “${variant.name}” e i suoi pasti?`)) return; editDraft(d => { const current = d.days.find(d => d.id === day.id)!; current.variants = current.variants.filter(v => v.id !== variant.id); if (current.defaultVariantId === variant.id) current.defaultVariantId = current.variants[0].id }); setVariantId(''); setMealId('') }}><Trash2 size={15} /></button>}</div>
