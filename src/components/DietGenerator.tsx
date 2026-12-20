@@ -9,7 +9,11 @@ import { resolveEnergyTarget } from '../domain/clinical'
 import { defaultMacroTargets, macroGramTargets, macroProfileIsModified, macroProfiles, type MacroProfileId, type MacroTargets } from '../domain/macros'
 import { macroEnergyPercentages } from '../domain/diet'
 import { averageMenuNutrients, findTargetDeviations, type TargetDeviation } from '../domain/plan-check'
-import { format } from './NutrientSummary'
+import { format } from '../domain/format'
+import { explainMacroGrams } from '../domain/explain'
+import { personForWarnings, targetWarnings } from '../domain/intake-warnings'
+import { HowCalculated } from './HowCalculated'
+import { IntakeWarnings } from './IntakeWarnings'
 import { Modal } from './Modal'
 import { TargetReport } from './TargetReport'
 import { sameVarietyRules, VarietyFields } from './VarietyFields'
@@ -111,7 +115,8 @@ export function DietGenerator() {
       <label>Profilo di ripartizione<select value={macroProfile} onChange={event => chooseProfile(event.target.value as MacroProfileId)}>{macroProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.label}</option>)}<option value="custom">Personalizzata per questa bozza</option></select></label>
       <div className="macro-target-grid"><label>Carboidrati (%)<input type="number" min="0" max="100" step="1" value={macros.carbsPercent} onChange={event => { setMacroProfile('custom'); setMacros({ ...macros, carbsPercent: Number(event.target.value) }) }} /></label><label>Proteine (%)<input type="number" min="0" max="100" step="1" value={macros.proteinPercent} onChange={event => { setMacroProfile('custom'); setMacros({ ...macros, proteinPercent: Number(event.target.value) }) }} /></label><label>Grassi (%)<input type="number" min="0" max="100" step="1" value={macros.fatPercent} onChange={event => { setMacroProfile('custom'); setMacros({ ...macros, fatPercent: Number(event.target.value) }) }} /></label></div>
       <p className={macroValid ? 'macro-total valid' : 'macro-total invalid'}>Totale: {format(macroTotal, 1)}% {macroValid ? '✓' : '· ogni valore deve essere 0–100 e il totale 100%'}{savedProfileModified ? ' · profilo modificato dal nutrizionista' : ''}</p>
-      {targetGrams && <p className="macro-grams">Obiettivo matematico: circa {format(targetGrams.carbs, 1)} g carboidrati · {format(targetGrams.protein, 1)} g proteine · {format(targetGrams.fat, 1)} g grassi.</p>}
+      {targetGrams && <p className="macro-grams">Obiettivo matematico: circa {format(targetGrams.carbs, 1)} g carboidrati · {format(targetGrams.protein, 1)} g proteine · {format(targetGrams.fat, 1)} g grassi. <HowCalculated subject="grammi dei macronutrienti" explain={() => explainMacroGrams(Number(kcal), macros)} /></p>}
+      {open && <IntakeWarnings title="Da valutare su questo obiettivo" warnings={targetWarnings(Number(kcal), macros, personForWarnings(patient, measurements))} />}
       <p className="field-hint">{activeMacroDefinition ? <>{activeMacroDefinition.rationale} <a href={activeMacroDefinition.source} target="_blank" rel="noreferrer">Riferimento</a>.</> : 'Ripartizione modificata dal nutrizionista per questa bozza.'} I profili sono punti di partenza, non diagnosi o prescrizioni universali.</p>
       <label>Tipo di piano<select value={mode} onChange={event => setMode(event.target.value as typeof mode)}><option value="fixed">Menu giornaliero fisso</option><option value="multiple">Scelta multipla · 2 varianti per giorno</option></select></label>
 

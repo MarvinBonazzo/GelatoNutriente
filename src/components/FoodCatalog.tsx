@@ -5,7 +5,7 @@ import type { Food } from '../domain/models'
 import { useAppStore } from '../store/app-store'
 import { categories, FoodForm } from './FoodForm'
 import { Modal } from './Modal'
-import { format } from './NutrientSummary'
+import { format } from '../domain/format'
 
 const formatDate = (date: string) => date.split('-').reverse().join('/')
 

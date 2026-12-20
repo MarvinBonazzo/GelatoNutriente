@@ -1,6 +1,6 @@
 import { weekdays } from '../domain/diet'
 import { targetTolerance, type TargetDeviation } from '../domain/plan-check'
-import { format } from './NutrientSummary'
+import { format } from '../domain/format'
 
 const macroNames = { carbs: 'carboidrati', protein: 'proteine', fat: 'grassi' }
 

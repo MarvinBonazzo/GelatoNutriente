@@ -1,6 +1,8 @@
 import type { Measurement, Patient } from '../domain/models'
 import { anthropometricSummary, anthropometrySource, validatePatientAnthropometry } from '../domain/anthropometry'
-import { format } from './NutrientSummary'
+import { format } from '../domain/format'
+import { explainBmi } from '../domain/explain'
+import { HowCalculated } from './HowCalculated'
 
 const dateLabel = (date?: string) => date ? new Date(`${date}T12:00:00`).toLocaleDateString('it-IT') : 'Data non disponibile'
 const signed = (value: number) => `${value > 0 ? '+' : ''}${format(value, 1)}`
@@ -12,7 +14,7 @@ export function AnthropometryPanel({ patient, measurements = [] }: { patient: Pa
     <div className="anthropometry-grid">
       <article><span>Peso iniziale</span><strong>{s.baseline ? `${format(s.baseline.weightKg, 1)} kg` : 'Da inserire'}</strong><small>{s.baseline ? `${dateLabel(s.baseline.date)} · ${format(s.baseline.heightCm, 1)} cm` : 'Registra la prima visita nella scheda paziente'}</small></article>
       <article><span>Ultimo peso rilevato</span><strong>{s.weight !== undefined ? `${format(s.weight, 1)} kg` : 'Non rilevato'}</strong><small>{s.date ? dateLabel(s.date) : 'Aggiungi una misurazione'}</small></article>
-      <article><span>BMI iniziale → ultimo</span><strong>{s.initialBmi !== undefined ? format(s.initialBmi, 2) : '—'} → {s.bmi !== undefined ? format(s.bmi, 2) : '—'}</strong><small>{s.category ?? (s.weight !== undefined && !s.height ? 'Manca l’altezza della misurazione' : 'kg/m² · classificazione non disponibile')}</small></article>
+      <article><span>BMI iniziale → ultimo</span><strong>{s.initialBmi !== undefined ? format(s.initialBmi, 2) : '—'} → {s.bmi !== undefined ? format(s.bmi, 2) : '—'}</strong><small>{s.category ?? (s.weight !== undefined && !s.height ? 'Manca l’altezza della misurazione' : 'kg/m² · classificazione non disponibile')}</small>{s.bmi !== undefined && <HowCalculated subject="BMI" explain={() => explainBmi(s.weight!, s.height!)} />}</article>
       <article><span>Variazione dal peso iniziale</span><strong>{s.changeKg !== undefined ? `${signed(s.changeKg)} kg` : '—'}</strong><small>{s.changePercent !== undefined ? `${signed(s.changePercent)}% rispetto alla prima visita` : 'Servono peso iniziale e peso rilevato'}</small></article>
     </div>
     {s.blocked && <p className="field-hint">{s.blocked}</p>}

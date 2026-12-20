@@ -6,7 +6,7 @@ import { referenceWeight, weightFormulaSource, type WeightFormula } from '../dom
 import { findMedicationEffect, medicationEffects } from '../data/medication-effects'
 import { useAppStore } from '../store/app-store'
 import { AnthropometryPanel } from './AnthropometryPanel'
-import { format } from './NutrientSummary'
+import { format } from '../domain/format'
 import { EnergyCalculator } from './EnergyCalculator'
 
 export type ClinicalProfile = Pick<Patient, 'initialAssessment' | 'anthropometryContext' | 'birthDate' | 'heightCm' | 'sexForFormula' | 'targetWeight' | 'energyProfile' | 'intake' | 'medications'>

@@ -1,5 +1,6 @@
 import { createPortion, id, mealNutrients, validateDiet } from './diet'
 import { foodKinds, servingFor, type FoodRole } from './food-kinds'
+import { format } from './format'
 import { defaultMacroTargets, validateMacroTargets, type MacroTargets } from './macros'
 import type { DayVariant, Diet, Food, FoodGroup, FoodServing, ID, Meal, Patient, VarietyRules, Weekday } from './models'
 import { targetTolerance } from './plan-check'
@@ -133,8 +134,6 @@ function chooseWeek(pools: Candidate[][], rules: VarietyRules, available: Set<Fo
 }
 
 const dayItems = (chosen: Week[number]): FitItem[] => chosen.flatMap((choice, slot) => choice ? [{ ...choice.item, meal: slots[slot].meal }] : [])
-const wholeFormat = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 })
-const whole = (value: number) => wholeFormat.format(value)
 const rangeText = ({ min, max }: { min: number; max: number }) => max >= mainMeals ? `almeno ${min}` : min === max ? `${min}` : `${min}–${max}`
 
 /** One line for the professional, built only from the rules and the numbers of the plan: never from clinical notes. */
@@ -145,7 +144,7 @@ function mealReason(meal: Meal, chosen: (Candidate | null | undefined)[], dayKca
   const opening = main?.group && order
     ? `${groupLabels[main.group]}: ${order.position}° pasto su ${order.total} nella settimana (regola: ${rangeText(rules.groups[main.group])})`
     : `${chosen.flatMap(choice => choice ? [choice.food.name] : []).join(', ')} a rotazione per variare la settimana`
-  return `${opening}${preferred.length ? `; ${preferred.join(' e ')} tra i preferiti del paziente` : ''}. Circa ${whole(kcal)} kcal, ${whole(kcal / dayKcal * 100)}% del giorno, con ${whole(protein)} g di proteine.`
+  return `${opening}${preferred.length ? `; ${preferred.join(' e ')} tra i preferiti del paziente` : ''}. Circa ${format(kcal)} kcal, ${format(kcal / dayKcal * 100)}% del giorno, con ${format(protein)} g di proteine.`
 }
 
 /**

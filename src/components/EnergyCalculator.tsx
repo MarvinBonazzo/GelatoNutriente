@@ -2,7 +2,11 @@ import type { Patient } from '../domain/models'
 import { compareEnergyMethods, energyMethods, estimateEnergyNeeds, energyReferenceSource, goalStrategies, type EnergyCalculationMethod, type GoalStrategy } from '../domain/clinical'
 import { useAppStore } from '../store/app-store'
 import { defaultMacroTargets, macroGramTargets, macroProfileIsModified, macroProfiles, type MacroProfileId } from '../domain/macros'
-import { format } from './NutrientSummary'
+import { format } from '../domain/format'
+import { explainMacroGrams, explainMaintenance, explainTarget } from '../domain/explain'
+import { personForWarnings, targetWarnings } from '../domain/intake-warnings'
+import { HowCalculated } from './HowCalculated'
+import { IntakeWarnings } from './IntakeWarnings'
 
 type EnergyProfile = NonNullable<Patient['energyProfile']>
 type EnergyPatient = Pick<Patient, 'initialAssessment' | 'anthropometryContext' | 'birthDate' | 'heightCm' | 'sexForFormula' | 'energyProfile'>
@@ -26,6 +30,8 @@ export function EnergyCalculator({ value, onChange, patientId }: { patientId?: s
   let error = ''
   try { estimate = estimateEnergyNeeds(patient, relevantMeasurements) }
   catch (caught) { error = caught instanceof Error ? caught.message : 'Completa i dati richiesti.' }
+  const finalTarget = energy?.targetKcal ?? estimate?.targetKcal
+  const warnings = finalTarget ? targetWarnings(finalTarget, macroTargets, personForWarnings({ ...patient, createdAt: '', updatedAt: '', name: '', goals: '', notes: '' }, relevantMeasurements)) : []
   const comparisons = compareEnergyMethods(patient, relevantMeasurements)
   const setEnergy = (patch: Partial<EnergyProfile>) => onChange({ ...value, energyProfile: { ...energy, ...patch } })
   const setNumber = (key: 'bodyFatPercent' | 'measuredRestingKcal' | 'kcalPerKg' | 'adjustmentKcal' | 'targetKcal' | 'goalPercent' | 'goalFixedKcal' | 'goalWeeklyKg', raw: string) => setEnergy({ [key]: raw === '' ? undefined : Number(raw) })
@@ -64,18 +70,18 @@ export function EnergyCalculator({ value, onChange, patientId }: { patientId?: s
       <div className="goal-calculation"><div><span>Algoritmo dell’obiettivo</span><strong>{estimate.goalStrategyLabel}</strong></div><code>{estimate.goalFormula}</code><a href={estimate.goalStrategySource} target="_blank" rel="noreferrer">Fonte e limiti</a></div>
       <div className="energy-estimate">
         {estimate.restingKcal !== undefined && <div><span>Dispendio a riposo</span><strong>{format(estimate.restingKcal)} kcal</strong></div>}
-        <div><span>{method === 'kcal-per-kg' ? 'Stima diretta giornaliera' : 'Mantenimento con PAL'}</span><strong>{format(estimate.dailyKcal)} kcal</strong></div>
+        <div><span>{method === 'kcal-per-kg' ? 'Stima diretta giornaliera' : 'Mantenimento con PAL'}</span><strong>{format(estimate.dailyKcal)} kcal</strong><HowCalculated subject="mantenimento (TDEE)" explain={() => explainMaintenance(estimate!)} /></div>
         <div><span>Dopo l’obiettivo ({estimate.goalAdjustmentKcal >= 0 ? '+' : ''}{format(estimate.goalAdjustmentKcal)} kcal)</span><strong>{format(estimate.goalAdjustedKcal)} kcal</strong></div>
-        <div><span>Risultato calcolato finale</span><strong>{format(estimate.calculatedTargetKcal)} kcal</strong></div>
+        <div><span>Risultato calcolato finale</span><strong>{format(estimate.calculatedTargetKcal)} kcal</strong><HowCalculated subject="obiettivo energetico" explain={() => explainTarget(estimate!)} /></div>
         <small>Dati usati: {format(estimate.weightKg, 1)} kg{estimate.heightCm ? ` · ${format(estimate.heightCm, 1)} cm` : ''} · {estimate.age} anni{estimate.activityFactor ? ` · PAL ${format(estimate.activityFactor, 1)}` : ''}{estimate.leanMassKg ? ` · massa magra ${format(estimate.leanMassKg, 1)} kg` : ''}.{estimate.olderThanOriginalSample ? ' Età oltre il campione originario Mifflin: interpretare con particolare cautela.' : ''}</small>
       </div>
-      {estimate.targetBelowResting && <p className="shopping-warning">Il risultato calcolato è inferiore al dispendio a riposo stimato: richiede una verifica professionale specifica.</p>}
       {estimate.manualOverride && <p className="info-banner">L’obiettivo manuale di {format(estimate.targetKcal)} kcal ha priorità: i calcoli sopra cambiano, ma il piano userà il valore manuale finché non lo rimuovi.</p>}
       <button type="button" className="button secondary" onClick={() => setEnergy({ targetKcal: Math.round(estimate!.calculatedTargetKcal) })}>Usa {format(estimate.calculatedTargetKcal)} kcal come obiettivo modificabile</button>
     </div> : <p className="info-banner">Il metodo selezionato non è ancora calcolabile: {error}</p>}
 
     <label>Obiettivo energetico finale modificabile (kcal/giorno)<input type="number" min="1" max="10000" step="1" value={energy?.targetKcal ?? ''} placeholder={estimate ? String(Math.round(estimate.calculatedTargetKcal)) : ''} onChange={event => setNumber('targetKcal', event.target.value)} /><small>{energy?.targetKcal !== undefined ? 'Valore manuale attivo: è quello usato nel piano e nel generatore.' : 'Vuoto: il piano usa il risultato calcolato, quando disponibile.'}</small></label>
     {energy?.targetKcal !== undefined && <button type="button" className="text-link energy-reset" onClick={() => setEnergy({ targetKcal: undefined })}>Rimuovi il valore manuale e usa il calcolo</button>}
+    <IntakeWarnings title="Da valutare su questo obiettivo" warnings={warnings} />
 
     <details className="energy-comparison"><summary>Confronta tutti i metodi ({energyMethods.length})</summary><div className="energy-method-list">{comparisons.map(item => <article key={item.method.id} className={item.method.id === method ? 'selected' : ''}><div><strong>{item.method.label}</strong><span>{item.method.description}</span></div>{item.estimate ? <div className="energy-method-value"><strong>{format(item.estimate.calculatedTargetKcal)} kcal obiettivo</strong><small>mantenimento {format(item.estimate.dailyKcal)} · {item.estimate.restingKcal !== undefined ? `riposo ${format(item.estimate.restingKcal)} · ` : ''}{item.estimate.formula}</small></div> : <small className="energy-method-missing">{item.error}</small>}<div className="energy-method-actions"><a href={item.estimate?.source ?? item.method.source} target="_blank" rel="noreferrer">Fonte</a><button type="button" className="text-link" onClick={() => setEnergy({ calculationMethod: item.method.id })}>{item.method.id === method ? 'Selezionato' : 'Usa metodo'}</button></div></article>)}</div></details>
 
@@ -83,7 +89,7 @@ export function EnergyCalculator({ value, onChange, patientId }: { patientId?: s
     <fieldset><legend>Ripartizione energetica obiettivo dei macronutrienti</legend>
       <label>Profilo di partenza<select value={macroProfile} onChange={event => chooseMacroProfile(event.target.value)}><option value="">Nessuna ripartizione</option>{macroProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.label}</option>)}<option value="custom">Personalizzata</option></select></label>
       {macroTargets && <><div className="macro-target-grid"><label>Carboidrati (%)<input type="number" min="0" max="100" step="1" value={macroTargets.carbsPercent} onChange={event => setEnergy({ macroTargets: { ...macroTargets, carbsPercent: Number(event.target.value) } })} /></label><label>Proteine (%)<input type="number" min="0" max="100" step="1" value={macroTargets.proteinPercent} onChange={event => setEnergy({ macroTargets: { ...macroTargets, proteinPercent: Number(event.target.value) } })} /></label><label>Grassi (%)<input type="number" min="0" max="100" step="1" value={macroTargets.fatPercent} onChange={event => setEnergy({ macroTargets: { ...macroTargets, fatPercent: Number(event.target.value) } })} /></label></div><p className={macroValid ? 'macro-total valid' : 'macro-total invalid'}>Totale: {format(macroTotal, 1)}% {macroValid ? '✓' : '· ogni valore deve essere 0–100 e il totale 100%'}{macroModified ? ' · modificato dal professionista' : ''}</p>
-        {macroGrams && <p className="macro-grams">Con {format(energy?.targetKcal ?? estimate!.targetKcal)} kcal: circa <strong>{format(macroGrams.carbs, 1)} g carboidrati</strong>, <strong>{format(macroGrams.protein, 1)} g proteine</strong> e <strong>{format(macroGrams.fat, 1)} g grassi</strong>.</p>}
+        {macroGrams && <p className="macro-grams">Con {format(energy?.targetKcal ?? estimate!.targetKcal)} kcal: circa <strong>{format(macroGrams.carbs, 1)} g carboidrati</strong>, <strong>{format(macroGrams.protein, 1)} g proteine</strong> e <strong>{format(macroGrams.fat, 1)} g grassi</strong>. <HowCalculated subject="grammi dei macronutrienti" explain={() => explainMacroGrams(energy?.targetKcal ?? estimate!.targetKcal, macroTargets)} /></p>}
         <p className="field-hint">{macroDefinition ? <>Perché questo profilo: {macroDefinition.rationale} <a href={macroDefinition.source} target="_blank" rel="noreferrer">Riferimento</a>.</> : 'Profilo interamente definito dal professionista.'} Le percentuali sono un obiettivo operativo e restano sempre modificabili.</p>
       </>}
     </fieldset>

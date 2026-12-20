@@ -90,3 +90,11 @@ Le modifiche sono disponibili nella cartella locale. Nessun commit, push o deplo
 - Provati nel browser con un paziente sintetico: modifica e salvataggio delle regole, generazione, avvisi, “Perché questo pasto” e sua scomparsa dopo una modifica, migrazione di un archivio dalla versione 3 alla 4.
 - Limite: fibre e saturi non influenzano ancora i menu reali, perché il catalogo non ne contiene i valori. Il comportamento è provato solo con numeri sintetici.
 - Limite: il generatore non valuta abbinamenti gastronomici, stagionalità, costo o micronutrienti.
+
+## Fase 2, intervento 4: “Come è calcolato” e segnalazioni (20 dicembre 2026)
+
+- `npm run check` passato: 170 test in 14 file (prima 148 in 12). Bundle principale 658 kB (prima 647 kB), da ridurre nell’intervento dedicato.
+- Numeri con spiegazione completa di formula, valori, risultato e fonte: 5 (prima 0). Intervalli controllati: 6 (prima 1, e solo sul valore calcolato: un obiettivo scritto a mano sotto il dispendio a riposo non veniva segnalato).
+- Le soglie e i fattori sono stati riletti alla fonte nella stessa data. Per Harris–Benedict e Schofield la pubblicazione originale non era leggibile: i coefficienti non sono stati cambiati e la spiegazione lo dichiara.
+- Provati nel browser con un paziente sintetico: obiettivo manuale di 1300 kcal, avvisi nella finestra del generatore e nell’editor, spiegazione aperta sopra un’altra finestra e sua chiusura.
+- Limite: il confronto delle proteine usa il peso attuale. Con un peso molto alto il valore per kg va interpretato dal professionista, e il messaggio lo ricorda.

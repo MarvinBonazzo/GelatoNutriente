@@ -3,7 +3,7 @@ import { Coffee, Moon, Plus, Sun, Trash2, Utensils } from 'lucide-react'
 import { createPortion, mealNutrients, nutrientsForPortion } from '../domain/diet'
 import type { Meal } from '../domain/models'
 import { useAppStore } from '../store/app-store'
-import { format } from './NutrientSummary'
+import { format } from '../domain/format'
 import { Modal } from './Modal'
 
 export function MealCard({ meal, active = false, readOnly = false, onSelect, onChange, onRemove }: {

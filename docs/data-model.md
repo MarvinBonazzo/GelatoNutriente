@@ -69,6 +69,20 @@ In ordine di importanza: esclusioni e massimi settimanali (mai violati: se non b
 
 Dopo la generazione, `findTargetDeviations` in [`src/domain/plan-check.ts`](../src/domain/plan-check.ts) confronta ogni variante con l’obiettivo e segnala gli scarti oltre ±5% delle kcal o ±5 punti percentuali per macro. La soglia è una scelta operativa del progetto del 20 dicembre 2026, non deriva da una linea guida. Gli avvisi sono calcolati e non vengono salvati: lo schema dei dati non cambia.
 
+### Spiegazioni e segnalazioni
+
+Nulla di ciò che segue viene salvato: sono funzioni pure, ricalcolate dai dati. `src/domain/explain.ts` scompone i numeri in formula, valori, risultato e fonti. `src/domain/intake-warnings.ts` confronta obiettivi e piani con queste soglie, lette alla fonte il 20 dicembre 2026:
+
+| Soglia | Fonte |
+|---|---|
+| Meno di 800 kcal; da 800 a 1.200 kcal al giorno | Regolamento delegato (UE) 2017/1798, articolo 5 |
+| Proteine 0,83 g per kg al giorno | EFSA, rapporto di sintesi DRV, 4 dicembre 2017 (PRI, adulti sani) |
+| Carboidrati 45–60%, grassi 20–35% dell’energia | EFSA, stesso documento (adulti) |
+| Fattori 4, 4 e 9 kcal per grammo | Regolamento (UE) 1169/2011, allegato XIV |
+| Obiettivo sotto il dispendio a riposo | Nessuna: confronto operativo dell’app |
+
+Le kcal sono controllate per ogni menu, gli altri valori sulla media dei menu compilati. I coefficienti di Harris–Benedict (1919 e 1984) e Schofield (1985) non sono stati riletti nelle pubblicazioni originali, e l’app lo dichiara nella spiegazione.
+
 ## Dieta, giorno, variante, pasto e porzione
 
 ```ts

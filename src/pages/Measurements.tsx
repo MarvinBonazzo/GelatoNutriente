@@ -11,7 +11,7 @@ import type { Measurement } from '../domain/models'
 import { MeasurementChart } from '../components/MeasurementChart'
 import { PatientSelector } from '../components/PatientSelector'
 import { Modal } from '../components/Modal'
-import { format } from '../components/NutrientSummary'
+import { format } from '../domain/format'
 
 const metrics = { weightKg: 'Peso (kg)', bmi: 'BMI (kg/m²)', waist: 'Vita (cm)', hips: 'Fianchi (cm)', chest: 'Torace (cm)', arm: 'Braccio (cm)', thigh: 'Coscia (cm)' }
 type Metric = keyof typeof metrics
