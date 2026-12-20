@@ -1,8 +1,8 @@
 import { lazy, memo, Suspense, useCallback, useMemo, useState } from 'react'
-import { ArrowDown, Check, CheckCheck, Copy, Eye, FilePlus2, Plus, Save, Sparkles, Trash2, UserPlus } from 'lucide-react'
+import { ArrowDown, Check, CheckCheck, Copy, CopyPlus, Eye, FilePlus2, Plus, Save, Sparkles, Trash2, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cloneVariant, createDiet, createPortion, id, sampleDiet, variantNutrients, weekdays } from '../domain/diet'
-import type { DayVariant, DietDay, Food, Meal } from '../domain/models'
+import type { DayVariant, Diet, DietDay, Food, Meal } from '../domain/models'
 import { useAppStore } from '../store/app-store'
 import { DayCard } from '../components/DayCard'
 import { FoodCatalog } from '../components/FoodCatalog'
@@ -12,6 +12,7 @@ import { Modal } from '../components/Modal'
 import { LoadBoundary } from '../components/LoadBoundary'
 import { DietActions } from '../components/DietActions'
 import { DietGenerator } from '../components/DietGenerator'
+import { DuplicateDialog } from '../components/DuplicateDialog'
 import { estimateEnergyNeeds, resolveEnergyTarget } from '../domain/clinical'
 import { explainTarget } from '../domain/explain'
 import { personForWarnings, planWarnings } from '../domain/intake-warnings'
@@ -31,7 +32,7 @@ export function DietEditor() {
   const [mealId, setMealId] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [modal, setModal] = useState<'patient' | 'meal' | null>(null)
+  const [modal, setModal] = useState<'patient' | 'meal' | 'duplicate' | null>(null)
   const [mealName, setMealName] = useState('')
   const day = draft.days.find(d => d.weekday === weekday)!
   const variant = day.variants.find(v => v.id === variantId) ?? day.variants.find(v => v.id === day.defaultVariantId) ?? day.variants[0]
@@ -62,9 +63,10 @@ export function DietEditor() {
     updateVariant(v => { v.meals = v.meals.filter(m => m.id !== meal.id) })
   }, [updateVariant])
   const selectDay = useCallback((weekday: number) => { setWeekday(weekday); setVariantId(''); setMealId('') }, [])
-  function replaceDraft(next: typeof draft, changed = false) {
+  function openDraft(next: Diet, changed = false) { setDraft(next, changed); setVariantId(''); setWeekday(0); setMealId(''); setError('') }
+  function replaceDraft(next: Diet, changed = false) {
     if (dirty && !window.confirm('Le modifiche del piano non sono salvate. Vuoi scartarle e aprire un altro piano?')) return
-    setDraft(next, changed); setVariantId(''); setWeekday(0); setMealId(''); setError('')
+    openDraft(next, changed)
   }
   async function save(assign = false) {
     setError(''); setSaving(true)
@@ -96,7 +98,7 @@ export function DietEditor() {
   return <>
     <div className="page-heading"><div><p className="eyebrow">IL TUO SPAZIO DI LAVORO</p><h1>Piani alimentari<span className="heading-dot">.</span></h1><p>Organizza pasti, porzioni e alternative per ogni giorno.</p></div><button className="button secondary" onClick={() => replaceDraft(createDiet())}><FilePlus2 size={17} />Nuovo piano</button></div>
     <div className="plan-toolbar"><label className="plan-picker"><span>Piano aperto</span><select aria-label="Apri piano salvato" value={diets.some(d => d.id === draft.id) ? draft.id : ''} onChange={e => { const diet = diets.find(d => d.id === e.target.value); if (diet) replaceDraft(diet) }}><option value="" disabled>Nuovo piano · non salvato</option>{diets.map(diet => <option key={diet.id} value={diet.id}>{diet.name}</option>)}</select></label><span className={`save-status ${dirty ? 'unsaved' : ''}`}><i />{dirty ? 'Modifiche da salvare' : draft.revision ? 'Salvato nel browser' : 'Bozza da compilare'}</span><Link className="text-link preview-link" to="/anteprima"><Eye size={17} />Anteprima paziente</Link></div>
-    <div className="editor-extra-actions"><DietActions diet={draft} /><DietGenerator /></div><section className="plan-details panel" aria-label="Informazioni del piano">
+    <div className="editor-extra-actions"><DietActions diet={draft} /><button className="button secondary" disabled={!filledDays} title={!filledDays ? 'Aggiungi prima qualche alimento' : undefined} onClick={() => setModal('duplicate')}><CopyPlus size={17} />Duplica piano</button><DietGenerator /></div><section className="plan-details panel" aria-label="Informazioni del piano">
       <div className="plan-name-row"><input className="plan-name" aria-label="Nome del piano" maxLength={120} value={draft.name} onChange={e => editDraft(d => { d.name = e.target.value })} /><span className={`badge ${draft.status === 'assigned' ? 'green' : ''}`}>{draft.status === 'assigned' ? 'Assegnato' : 'Bozza'}</span></div>
       <div className="plan-fields"><label>Paziente<div className="patient-picker"><select aria-label="Paziente del piano" value={draft.patientId ?? ''} onChange={e => editDraft(d => { d.patientId = e.target.value || undefined; d.status = 'draft' })}><option value="">Seleziona un paziente</option>{patients.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select><button className="icon-button" title="Nuovo paziente" aria-label="Nuovo paziente" onClick={() => setModal('patient')}><UserPlus size={19} /></button></div></label><label>Data di inizio<input type="date" aria-label="Data di inizio" value={draft.startsOn} onChange={e => editDraft(d => { d.startsOn = e.target.value })} /></label><label>Data di fine <small>facoltativa</small><input type="date" aria-label="Data di fine" min={draft.startsOn} value={draft.endsOn ?? ''} onChange={e => editDraft(d => { d.endsOn = e.target.value || undefined })} /></label></div>
     </section>
@@ -116,6 +118,10 @@ export function DietEditor() {
     {error && <p className="error" role="alert">{error}</p>}
     <footer className="save-bar"><div><span className="save-bar-title">{draft.name || 'Piano senza nome'}</span><span>{filledDays}/7 giorni · {draft.patientId ? patients.find(p => p.id === draft.patientId)?.name : 'Nessun paziente selezionato'}</span></div><div className="save-actions"><button className="button secondary" disabled={saving} onClick={() => save()}><Save size={17} />{saving ? 'Salvataggio…' : 'Salva piano'}</button><button className="button" disabled={saving || !draft.patientId} title={!draft.patientId ? 'Seleziona prima un paziente' : undefined} onClick={() => save(true)}><Check size={18} />Assegna piano</button></div></footer>
     {modal === 'patient' && <Modal title="Nuovo paziente" onClose={() => setModal(null)}><LoadBoundary inline><Suspense fallback={<p role="status">Caricamento…</p>}><PatientForm onSaved={patient => { editDraft(d => { d.patientId = patient.id; d.status = 'draft' }); setModal(null) }} onCancel={() => setModal(null)} /></Suspense></LoadBoundary></Modal>}
+    {modal === 'duplicate' && <DuplicateDialog onClose={() => setModal(null)} onCopy={copy => {
+      openDraft(copy, true); setModal(null)
+      useAppStore.getState().notify(`Ora stai lavorando sulla copia “${copy.name}”. Salva il piano per conservarla.`)
+    }} />}
     {modal === 'meal' && <Modal title="Aggiungi un pasto" onClose={() => setModal(null)}><form className="form-stack" onSubmit={e => { e.preventDefault(); if (!mealName.trim()) return; const meal = { id: id(), name: mealName.trim(), portions: [] }; updateVariant(v => { v.meals.push(meal) }); setMealId(meal.id); setModal(null) }}><label>Nome del pasto<input autoFocus required maxLength={60} value={mealName} onChange={e => setMealName(e.target.value)} placeholder="Es. Spuntino serale" /></label><button className="button">Aggiungi pasto</button></form></Modal>}
   </>
 }
