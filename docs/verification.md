@@ -145,3 +145,12 @@ Misura su un piano di 7 giorni con 2 varianti, 249 alimenti in catalogo e 100 mo
 - Provati nel browser integrato dell’app desktop: generazione a 1.900 kcal (sette giorni fra 1.896 e 1.901 kcal), PDF della dieta, grafico del peso, salvataggio e rilettura.
 - Fonti e licenze dei valori nutrizionali: [nutrition-sources.md](nutrition-sources.md).
 - Non provati: Safari, Firefox, tablet e smartphone reali, un PDF con il logo dopo l’intervento 6, archivi con centinaia di pazienti.
+
+## Sostituisci alimento (20 dicembre 2026)
+
+- Test prima del codice: `substitutions.test.ts` copre parità di kcal e di macro, arrotondamento, esclusioni, quantità insolite, alimenti senza tipo o non più in catalogo, grammi mancanti, alternative e identificatori. 190 test in 18 file; JavaScript iniziale 381 kB.
+- Esempio controllato a mano: 150 g di merluzzo (123 kcal, 27 g di proteine) → 100 g di orata a parità di kcal (121 kcal, −7 g di proteine, +3,75 g di grassi) oppure 135 g a parità di proteine (+40 kcal).
+- Ordine delle proposte, scelto dall’app e non da una linea guida: prima le quantità abituali, poi gli alimenti che spostano meno energia fra i macronutrienti (4/4/9 kcal per grammo).
+- Provato nel browser, anche alla larghezza di un telefono (375 px): totali, “Perché questo pasto” rimosso dopo la modifica, alternativa doppia tolta, salvataggio e rilettura, pulsante assente nella vista paziente.
+- Corretto un difetto precedente: alla chiusura di ogni finestra il fuoco della tastiera torna al pulsante che l’aveva aperta. Verificato su sei finestre.
+- Limiti: confronta solo energia e macronutrienti, su valori indicativi; gli alimenti “Non usare nel generatore” (per esempio l’albume) non compaiono fra le proposte degli altri tipi.

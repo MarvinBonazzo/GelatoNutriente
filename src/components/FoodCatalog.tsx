@@ -1,7 +1,7 @@
 import { lazy, memo, Suspense, useMemo, useState } from 'react'
 import { Pencil, Plus, Search, Wheat } from 'lucide-react'
 import { foodCategories, searchFoods } from '../domain/food-choices'
-import { allergenLabels, foodKinds } from '../domain/food-kinds'
+import { describeAllergens, foodKinds } from '../domain/food-kinds'
 import type { Food, FoodCategory } from '../domain/models'
 import { useAppStore } from '../store/app-store'
 import { LoadBoundary } from './LoadBoundary'
@@ -14,10 +14,9 @@ const formatDate = (date: string) => date.split('-').reverse().join('/')
 /** Origin and limits of the figures, so that an indicative value is never mistaken for a checked one. */
 function FoodOrigin({ food }: { food: Food }) {
   const details = [food.per100g.fiber !== undefined && `fibre ${format(food.per100g.fiber, 1)} g`, food.per100g.sugars !== undefined && `zuccheri ${format(food.per100g.sugars, 1)} g`, food.per100g.saturatedFat !== undefined && `saturi ${format(food.per100g.saturatedFat, 1)} g`, food.per100g.sodiumMg !== undefined && `sodio ${format(food.per100g.sodiumMg)} mg`].filter(Boolean)
-  const allergens = !food.allergens ? 'Allergeni non indicati' : food.allergens.length ? `Contiene: ${food.allergens.map(item => allergenLabels[item].toLocaleLowerCase('it')).join(', ')}` : 'Nessuno dei 14 allergeni tra gli ingredienti'
   return <>
     {!!details.length && <small>{details.join(' · ')}</small>}
-    <small>{food.kind ? foodKinds[food.kind].label : 'Uso nel generatore da scegliere'} · {allergens}{food.allergensToCheck && ' · leggere l’etichetta'}</small>
+    <small>{food.kind ? foodKinds[food.kind].label : 'Uso nel generatore da scegliere'} · {describeAllergens(food)}</small>
     <small><span className={`data-status ${food.status === 'verified' ? 'verified' : ''}`}>{food.status === 'verified' ? 'Verificato' : 'Indicativo'}</span>{food.sourceDate ? ` ${formatDate(food.sourceDate)}` : ' data non indicata'} · {food.source || 'fonte non indicata'}</small>
   </>
 }

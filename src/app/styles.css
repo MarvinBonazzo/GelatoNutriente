@@ -450,7 +450,13 @@ main { padding: 36px 40px 0; max-width: 1500px; margin: 0 auto; min-height: calc
 .portion-block .portion-row { border-bottom: 0; }
 .ingredient-alternative { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 20px 8px 30px; font-size: 13px; line-height: 1.6; color: #58725c; background: #f8faf4; }
 .ingredient-alternative small { display: block; color: var(--muted); }
-.ingredient-alternative-button { margin: 8px 20px 15px 30px; font-size: 12px; }
+.portion-actions { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 20px 11px 15px; }.portion-actions .text-link { min-height: 28px; font-size: 12px; }
+.substitute-dialog > p:first-child { font-size: 14px; }.substitute-dialog > .inline-check { align-items: center; }.substitute-dialog > .inline-check input { margin: 0; min-height: 0; }.substitute-dialog .shopping-warning { margin: 0; }.substitute-dialog .empty-panel { padding: 18px; }
+.substitute-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.substitute-list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.substitute-list li > div { min-width: 0; overflow-wrap: anywhere; }.substitute-list strong, .substitute-list span, .substitute-list small { display: block; line-height: 1.6; }
+.substitute-list span, .substitute-list small { font-size: 12px; color: #5d6d68; }.substitute-list strong { font-weight: 500; font-size: 14px; }.substitute-list strong .data-status { display: inline-block; margin-left: 7px; }
+.substitute-list .unusual { color: #81663b; }.substitute-list .button { flex-shrink: 0; min-width: 78px; justify-content: center; }
 .ingredient-choice { border-top: 1px solid var(--line); padding: 12px 0; font-size: 12px; }
 .ingredient-choice select { font-size: 14px; }
 @media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; gap: 0; } }

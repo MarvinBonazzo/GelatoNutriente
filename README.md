@@ -1,5 +1,9 @@
 # GelatoNutriente
 
+**Apri l’app: <https://marvinbonazzo.github.io/GelatoNutriente/>**
+
+Non serve un account. I dati restano nel browser in cui li inserisci: un altro browser o dispositivo parte con un archivio vuoto, da riempire importando un backup da **Studio e file**.
+
 Web app personale in italiano per organizzare piani alimentari. Frontend statico, senza account o backend, predisposto per GitHub Pages. La versione **0.7** comprende editor diete, pazienti, calcolo energetico multi-metodo con correzione per l’obiettivo, generazione kcal/macro personalizzata, misurazioni, appuntamenti, documenti PDF e trasferimento dei dati tramite file. “Spazio personale” apre **Studio e file**.
 
 ## Stack scelto
@@ -48,6 +52,7 @@ npm run preview    # Anteprima della build, normalmente sulla porta 4173
 18. **Studio e file**: esportazione cifrata dell’archivio, importazione con anteprima e conferma di sostituzione, condivisione della sola dieta come copia indipendente. È ancora disponibile l’esportazione JSON non cifrata; nessuna esportazione include modifiche non salvate, salvo le azioni sul piano aperto che esportano esplicitamente la bozza.
 19. **Come è calcolato**: accanto a mantenimento (TDEE), obiettivo, grammi dei macro, BMI e scarto della giornata un pulsante mostra formula, valori inseriti, risultato e fonte con la data del controllo. È visibile solo al professionista, tranne il BMI.
 20. **Segnalazioni da valutare**: l’app avvisa quando obiettivo o piano scendono sotto 800 o 1.200 kcal, sotto il dispendio a riposo stimato (anche con un obiettivo scritto a mano) o sotto 0,83 g di proteine per kg, oppure quando carboidrati e grassi escono dagli intervalli EFSA per adulti. Sono segnalazioni per il professionista: non bloccano nulla e non sono una diagnosi. Per minori, gravidanza e composizione corporea alterata restano solo le soglie delle kcal.
+21. **Sostituisci alimento**: sotto ogni porzione dell’editor, propone alimenti dello stesso tipo (o, su richiesta, con lo stesso posto nel pasto) e calcola i grammi per avere le stesse kcal, proteine, carboidrati o grassi. Mostra le differenze dopo l’arrotondamento, gli allergeni registrati e le quantità insolite; nasconde gli alimenti esclusi per il paziente e ricorda allergie ed esclusioni scritte a mano senza interpretarle. La scelta è sempre del professionista.
 
 Il primo avvio inserisce soltanto gli alimenti. Nessun paziente o piano personale viene creato automaticamente. “Carica esempio” prepara, su richiesta, un esempio dimostrativo limitato al lunedì: gli altri giorni restano da compilare. Non è una proposta alimentare da seguire.
 

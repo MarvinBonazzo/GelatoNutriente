@@ -52,6 +52,9 @@ export const allergenLabels: Record<AllergenId, string> = {
   celery: 'Sedano', mustard: 'Senape', sesame: 'Sesamo', sulphites: 'Anidride solforosa e solfiti', lupin: 'Lupini', molluscs: 'Molluschi',
 }
 
+/** "Not recorded" and "none" are different answers. Labels of variable products must still be read. */
+export const describeAllergens = (food: Pick<Food, 'allergens' | 'allergensToCheck'>) => (!food.allergens ? 'Allergeni non indicati' : food.allergens.length ? `Contiene: ${food.allergens.map(item => allergenLabels[item].toLocaleLowerCase('it')).join(', ')}` : 'Nessuno dei 14 allergeni tra gli ingredienti') + (food.allergensToCheck ? ' · leggere l’etichetta' : '')
+
 export function validateFoodDetails(food: Pick<Food, 'serving' | 'status' | 'source' | 'sourceDate'>) {
   const portion = food.serving
   if (portion && (Object.values(portion).some(value => !Number.isFinite(value) || value <= 0) || portion.min > portion.typical || portion.typical > portion.max || portion.max > 10000)) throw new Error('Controlla le porzioni: minima, abituale e massima devono essere in ordine crescente.')
