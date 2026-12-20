@@ -1,5 +1,9 @@
 # GelatoNutriente
 
+**Apri l’app: <https://marvinbonazzo.github.io/GelatoNutriente/>**
+
+Non serve un account. I dati restano nel browser in cui li inserisci: un altro browser o dispositivo parte con un archivio vuoto, da riempire importando un backup da **Studio e file**.
+
 Web app personale in italiano per organizzare piani alimentari. Frontend statico, senza account o backend, predisposto per GitHub Pages. La versione **0.7** comprende editor diete, pazienti, calcolo energetico multi-metodo con correzione per l’obiettivo, generazione kcal/macro personalizzata, misurazioni, appuntamenti, documenti PDF e trasferimento dei dati tramite file. “Spazio personale” apre **Studio e file**.
 
 ## Stack scelto
