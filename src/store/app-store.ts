@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createDiet } from '../domain/diet'
+import { reuseUnchanged } from '../domain/reuse-unchanged'
 import type { Appointment, Diet, Food, Measurement, Patient, ShoppingList, StudioProfile } from '../domain/models'
 import { repositories } from '../repositories'
 
@@ -61,9 +62,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ patients, diets, shoppingLists, measurements, appointments, studio, foods: foods.sort((a, b) => a.name.localeCompare(b.name, 'it')) })
   },
   editDraft(change) {
-    const draft = structuredClone(get().draft)
+    const previous = get().draft
+    const draft = structuredClone(previous)
     change(draft)
-    set({ draft, dirty: true })
+    // Untouched meals and days keep their identity: the editor neither adds them up nor draws them again.
+    set({ draft: reuseUnchanged(previous, draft), dirty: true })
   },
   setDraft(draft, dirty = false) { set({ draft: structuredClone(draft), dirty }) },
   async saveDraft(status) {

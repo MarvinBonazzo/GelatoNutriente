@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, memo, Suspense, useMemo, useState } from 'react'
 import { Pencil, Plus, Search, Wheat } from 'lucide-react'
 import { foodCategories, searchFoods } from '../domain/food-choices'
 import { allergenLabels, foodKinds } from '../domain/food-kinds'
@@ -22,13 +22,14 @@ function FoodOrigin({ food }: { food: Food }) {
   </>
 }
 
-export function FoodCatalog({ onAdd, mealName, full = false }: { onAdd?: (food: Food) => void; mealName?: string; full?: boolean }) {
+/** About 250 rows: they are drawn again only when the catalog, the filter or the chosen meal change. */
+export const FoodCatalog = memo(function FoodCatalog({ onAdd, mealName, full = false }: { onAdd?: (food: Food) => void; mealName?: string; full?: boolean }) {
   const foods = useAppStore(s => s.foods)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<FoodCategory | ''>('')
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Food>()
-  const results = searchFoods(foods, search, category)
+  const results = useMemo(() => searchFoods(foods, search, category), [foods, search, category])
   return <section className={`catalog panel ${full ? 'catalog-full' : ''}`} id="food-catalog" aria-label="Catalogo alimenti">
     <div className="catalog-title"><div><h2>Alimenti</h2><p>{full ? `${foods.length} alimenti nel tuo catalogo` : mealName ? `Aggiungi a: ${mealName}` : 'Seleziona un pasto per aggiungere'}</p></div><button className="icon-button" aria-label="Crea nuovo alimento" onClick={() => setCreating(true)}><Plus size={20} /></button></div>
     <label className="search-box"><Search size={18} /><input aria-label="Cerca un alimento" placeholder="Cerca un alimento…" value={search} onChange={e => setSearch(e.target.value)} /></label>
@@ -45,4 +46,4 @@ export function FoodCatalog({ onAdd, mealName, full = false }: { onAdd?: (food: 
     {creating && <Modal title="Nuovo alimento" onClose={() => setCreating(false)}><LoadBoundary inline><Suspense fallback={<p role="status">Caricamento…</p>}><FoodForm onSaved={() => setCreating(false)} onCancel={() => setCreating(false)} /></Suspense></LoadBoundary></Modal>}
     {editing && <Modal title="Modifica alimento" onClose={() => setEditing(undefined)}><LoadBoundary inline><Suspense fallback={<p role="status">Caricamento…</p>}><FoodForm food={editing} onSaved={() => setEditing(undefined)} onCancel={() => setEditing(undefined)} /></Suspense></LoadBoundary></Modal>}
   </section>
-}
+})

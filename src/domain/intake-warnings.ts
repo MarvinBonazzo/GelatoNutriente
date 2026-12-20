@@ -63,7 +63,7 @@ export function targetWarnings(targetKcal: number, macros: MacroTargets | undefi
 }
 
 /** Energy is checked menu by menu; the other references describe usual intake, so they use the average of the compiled menus. */
-export function planWarnings(diet: Diet, person: WarningPerson): IntakeWarning[] {
+export function planWarnings(diet: Pick<Diet, 'days'>, person: WarningPerson): IntakeWarning[] {
   const menus = diet.days.flatMap(day => day.variants.map(variant => ({ day, variant, kcal: variantNutrients(variant).kcal })).filter(menu => menu.kcal > 0))
   if (!menus.length) return []
   const energy = (['very-low-energy', 'low-energy'] as const).flatMap(id => {

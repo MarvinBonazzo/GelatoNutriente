@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BookOpen, CalendarDays, ChevronRight, ClipboardList, Download, ExternalLink, Leaf, Menu, ShieldCheck, ShoppingBasket, Settings2, TrendingUp, Users, X } from 'lucide-react'
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '../store/app-store'
 import { repositories } from '../repositories'
 import { LoadBoundary } from '../components/LoadBoundary'
@@ -25,7 +26,7 @@ function prefetchPages() {
 }
 
 function Shell() {
-  const { ready, error, initialize, dirty, notice, notify } = useAppStore()
+  const { ready, error, initialize, dirty, notice, notify } = useAppStore(useShallow(({ ready, error, initialize, dirty, notice, notify }) => ({ ready, error, initialize, dirty, notice, notify })))
   const [menuOpen, setMenuOpen] = useState(false)
   const [exporting, setExporting] = useState(false)
   const location = useLocation()

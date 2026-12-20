@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { Nutrients } from '../domain/models'
 import { macroEnergyPercentages } from '../domain/diet'
 import { explainDeviation, explainMacroGrams, type Explanation } from '../domain/explain'
@@ -5,7 +6,7 @@ import { format } from '../domain/format'
 import { HowCalculated } from './HowCalculated'
 
 /** "explainTarget" turns on the “Come è calcolato” buttons: only the professional's editor passes it. */
-export function NutrientSummary({ nutrients, compact = false, targetKcal, macroTargets, explainTarget }: { explainTarget?: () => Explanation; nutrients: Nutrients; compact?: boolean; targetKcal?: number; macroTargets?: { carbsPercent: number; proteinPercent: number; fatPercent: number } }) {
+export const NutrientSummary = memo(function NutrientSummary({ nutrients, compact = false, targetKcal, macroTargets, explainTarget }: { explainTarget?: () => Explanation; nutrients: Nutrients; compact?: boolean; targetKcal?: number; macroTargets?: { carbsPercent: number; proteinPercent: number; fatPercent: number } }) {
   const percentages = macroEnergyPercentages(nutrients)
   const kcalProgress = targetKcal ? nutrients.kcal / targetKcal * 100 : undefined
   const kcalDelta = targetKcal ? nutrients.kcal - targetKcal : undefined
@@ -28,4 +29,4 @@ export function NutrientSummary({ nutrients, compact = false, targetKcal, macroT
     </div>}
     {!compact && targetKcal && macroTargets && <div className="macro-target-caption">Obiettivi indicativi a {format(targetKcal)} kcal: carboidrati {format(targetKcal * macroTargets.carbsPercent / 400, 1)} g · proteine {format(targetKcal * macroTargets.proteinPercent / 400, 1)} g · grassi {format(targetKcal * macroTargets.fatPercent / 900, 1)} g{explainTarget && <HowCalculated subject="grammi dei macronutrienti" explain={() => explainMacroGrams(targetKcal, macroTargets)} />}</div>}
   </div>
-}
+})

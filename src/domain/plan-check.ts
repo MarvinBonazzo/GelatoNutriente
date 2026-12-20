@@ -40,7 +40,7 @@ export function findTargetDeviations(diet: Diet, targetKcal: number, targets: Ma
 }
 
 /** Mean of all the menus: a single day would hide what happens in the rest of the week. */
-export function averageMenuNutrients(diet: Diet): Nutrients {
+export function averageMenuNutrients(diet: Pick<Diet, 'days'>): Nutrients {
   const menus = diet.days.flatMap(day => day.variants.map(variantNutrients))
   const sum = menus.reduce((total, menu) => ({ kcal: total.kcal + menu.kcal, protein: total.protein + menu.protein, carbs: total.carbs + menu.carbs, fat: total.fat + menu.fat }), emptyNutrients())
   const count = Math.max(menus.length, 1)

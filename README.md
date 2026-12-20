@@ -7,7 +7,7 @@ Web app personale in italiano per organizzare piani alimentari. Frontend statico
 - **React 19 + TypeScript + Vite 8**: componenti riutilizzabili, modelli tipizzati e build interamente statica, senza bisogno di un server applicativo.
 - **Zustand**: stato dell’interfaccia, bozza di lavoro e cache dei dati. I componenti non accedono direttamente a IndexedDB.
 - **Dexie / IndexedDB**: archivio locale, transazioni e migrazioni, dietro contratti asincroni sostituibili con repository REST.
-- **React Router con HashRouter + Recharts**: navigazione compatibile con GitHub Pages e grafici di peso e circonferenze caricati su richiesta. CSS responsive e icone Lucide, senza CDN né font remoti.
+- **React Router con HashRouter + Recharts**: navigazione compatibile con GitHub Pages e grafici di peso e circonferenze. Ogni pagina è un file a parte; generatore, PDF e grafici si scaricano al primo uso. CSS responsive e icone Lucide, senza CDN né font remoti.
 
 ## Avvio locale
 
@@ -21,7 +21,7 @@ npm run dev
 Apri l’indirizzo stampato dal terminale, normalmente `http://127.0.0.1:5173/`. Mantieni il terminale aperto durante l’uso. Non aprire `index.html` con un doppio clic: il progetto deve essere servito via HTTP.
 
 ```bash
-npm run check      # TypeScript, test e build
+npm run check      # TypeScript, test, build e limite di 400 kB sul JavaScript iniziale
 npm run build      # Output statico in dist/
 npm run preview    # Anteprima della build, normalmente sulla porta 4173
 ```
@@ -154,7 +154,7 @@ Le viste nutrizionista e paziente condividono gli stessi dati nello **stesso bro
 
 I dati non vengono inviati a API, analytics, CDN o server applicativi. Il normale caricamento della pagina pubblicata contatta GitHub Pages per HTML, JavaScript, CSS e icone. L’archivio locale, i PDF e l’esportazione JSON esplicitamente non cifrata non sono cifrati dall’app. I trasferimenti `.gnbackup` e `.gndiet` sono cifrati con la password scelta. La cancellazione dei dati del sito, la modalità privata o l’eliminazione automatica dello spazio da parte del browser possono comportare perdita dei dati. Il download JSON contiene dati personali; conservalo fuori dal repository.
 
-Il frontend deve essere caricato via HTTP/HTTPS; l’uso a freddo senza rete tramite service worker/PWA non è ancora implementato. `localhost`, `127.0.0.1`, porte differenti e GitHub Pages hanno archivi separati.
+Il frontend deve essere caricato via HTTP/HTTPS; l’uso a freddo senza rete tramite service worker/PWA non è ancora implementato. A pagina aperta le altre sezioni vengono scaricate in sottofondo, mentre generatore, PDF e grafici richiedono la connessione la prima volta. `localhost`, `127.0.0.1`, porte differenti e GitHub Pages hanno archivi separati.
 
 ## Deploy automatico su GitHub Pages
 

@@ -122,3 +122,19 @@ Le modifiche sono disponibili nella cartella locale. Nessun commit, push o deplo
 - Dopo 2,5 secondi le altre pagine vengono scaricate in sottofondo. PDF, grafici e generatore richiedono invece la connessione al primo uso. Se una parte non si carica compare un messaggio e il piano aperto resta in memoria.
 - Provata in un browser reale la migrazione di un archivio creato nel formato della versione 0.7 (Dexie 2 → 4): alimento modificato, alimento personale e paziente conservati.
 - Non provato: il comportamento con la connessione assente.
+
+## Fase 2, intervento 7: meno ricalcoli nell’editor (20 dicembre 2026)
+
+- `npm run check` passato: 181 test in 17 file; JavaScript iniziale 380 kB.
+- `reuseUnchanged` (dominio) conserva i pasti e i giorni non toccati da una modifica: pasti, schede dei giorni, riepilogo e catalogo si ricalcolano solo quando cambiano i loro dati.
+
+Misura su un piano di 7 giorni con 2 varianti, 249 alimenti in catalogo e 100 modifiche per riga, stessa macchina e stesso browser:
+
+| A ogni tasto | Numeri ricalcolati | Tempo mediano |
+|---|---|---|
+| Grammi di una porzione | 283 → 12 | 2,5 → 1,3 ms |
+| Nome del piano | 283 → 0 | 2,2 → 0,8 ms |
+| Note del piano | 283 → 0 | 2,2 → 0,8 ms |
+
+- Sul computer di prova l’editor era già fluido (sotto i 16 ms di un fotogramma): il guadagno conta soprattutto su tablet e computer lenti, non misurati.
+- Le stesse 23 azioni (porzioni, pasti, varianti, copia del giorno, alternativa, salvataggio) eseguite sulla versione precedente e sulla nuova danno a ogni passo testi, campi e totali identici. Piano salvato e riletto dopo il ricaricamento.
