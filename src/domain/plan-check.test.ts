@@ -11,8 +11,6 @@ import { averageMenuNutrients, findTargetDeviations, patientForPlanView } from '
 const foods = [...seedFoods as Food[], ...extraFoods]
 const targetsOf = (id: string) => macroProfiles.find(profile => profile.id === id)!.targets
 const person = (id: string, excludedFoodIds: string[] = []): Patient => ({ id, name: id, goals: '', notes: '', createdAt: now(), updatedAt: now(), intake: { preferences: '', exclusions: '', allergies: '', habits: '', preferredFoodIds: [], excludedFoodIds } })
-const plantProteins = ['Tofu al naturale', 'Tofu affumicato', 'Tempeh', 'Seitan', 'Uovo intero', 'Albume', 'Uova di quaglia']
-const meatAndFish = foods.filter(food => food.category === 'Proteine' && !plantProteins.includes(food.name)).map(food => food.id)
 
 describe('paziente mostrato insieme al piano', () => {
   const alfa = person('alfa'); const beta = person('beta')
@@ -43,7 +41,13 @@ describe('giorni lontani dall’obiettivo', () => {
   })
   it('segnala le proteine mancanti anche quando le kcal sono esatte', () => {
     const targets = targetsOf('higher-protein')
-    const deviations = findTargetDeviations(generateDietDraft(createDiet(), foods, person('p', meatAndFish), 1400, 'fixed', targets), 1400, targets)
+    // Written by hand, low in protein and scaled to exactly 1400 kcal: it must not depend on how good the generator is.
+    const menu = [['Pasta di semola', 100], ['Pane bianco', 80], ['Ricotta vaccina', 100], ['Mela', 200], ['Zucchine', 200], ['Olio extravergine di oliva', 25]] as const
+    const portions = menu.map(([name, grams]) => createPortion(foods.find(food => food.name === name)!, grams))
+    const scale = 1400 / portions.reduce((sum, portion) => sum + portion.foodSnapshot.per100g.kcal * portion.grams / 100, 0)
+    const diet = createDiet()
+    for (const day of diet.days) day.variants[0].meals[0].portions = portions.map(portion => ({ ...portion, grams: portion.grams * scale }))
+    const deviations = findTargetDeviations(diet, 1400, targets)
     expect(deviations.length).toBeGreaterThan(0)
     const protein = deviations.flatMap(item => item.macros).filter(item => item.nutrient === 'protein')
     expect(protein.length).toBeGreaterThan(0)
@@ -55,8 +59,8 @@ describe('giorni lontani dall’obiettivo', () => {
     const deviations = findTargetDeviations(diet, 2000, targetsOf('general'))
     expect(deviations).toHaveLength(7)
     expect(deviations[0].energy).toEqual({ actual: 0, target: 2000, percent: -100 })
-    const multiple = generateDietDraft(createDiet(), foods, person('p'), 3500, 'multiple', targetsOf('general'))
-    expect(findTargetDeviations(multiple, 3500, targetsOf('general')).some(item => item.variantName === 'Opzione 2')).toBe(true)
+    const multiple = generateDietDraft(createDiet(), foods, person('p'), 5000, 'multiple', targetsOf('general'))
+    expect(findTargetDeviations(multiple, 5000, targetsOf('general')).some(item => item.variantName === 'Opzione 2')).toBe(true)
   })
   it('riassume la media di tutta la settimana e non soltanto il lunedì', () => {
     const diet = createDiet()

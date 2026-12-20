@@ -30,6 +30,7 @@ export function MealCard({ meal, active = false, readOnly = false, onSelect, onC
       {(portion.alternatives ?? []).map(alternative => <div className="ingredient-alternative" key={alternative.id}><span>oppure <strong>{alternative.foodSnapshot.name}</strong> · {format(alternative.grams, 1)} g<small>{alternative.foodSnapshot.preparation}</small></span>{!readOnly && <button className="icon-button" aria-label={`Rimuovi alternativa ${alternative.foodSnapshot.name}`} onClick={() => onChange?.({ ...meal, portions: meal.portions.map(p => p.id === portion.id ? { ...p, alternatives: p.alternatives?.filter(a => a.id !== alternative.id) } : p) })}><Trash2 size={14} /></button>}</div>)}
       {!readOnly && <button className="text-link ingredient-alternative-button" onClick={() => { setEditingId(portion.id); setFoodId(''); setGrams(String(portion.grams)) }}><Plus size={13} />Alternativa ingrediente</button>}
     </div>)}
+    {!readOnly && meal.reason && <details className="meal-reason"><summary>Perché questo pasto</summary><p>{meal.reason}</p></details>}
     {!readOnly && <button className={`add-food ${active ? 'active' : ''}`} onClick={onSelect}><Plus size={17} />{active ? 'Scegli un alimento dal catalogo' : 'Aggiungi alimento'}</button>}
     {readOnly && !meal.portions.length && <p className="meal-empty">Nessun alimento inserito.</p>}
     {readOnly && meal.portions.some(p => p.alternatives?.length) && <p className="field-hint meal-empty">I totali mostrano gli alimenti principali. Le alternative si scelgono per data nella lista della spesa.</p>}

@@ -71,3 +71,22 @@ Le modifiche sono disponibili nella cartella locale. Nessun commit, push o deplo
 - Provata la migrazione da un database v2 con un alimento predefinito modificato, uno personale, un piano e un paziente: nessuna perdita. Provati backup vecchi e nuovi.
 - Provati nel browser inserimento, rifiuto di “verificato” senza data, modifica e visualizzazione nel catalogo.
 - La classificazione per tipo e allergeni è redazionale: va controllata dal professionista, soprattutto per i prodotti confezionati.
+
+## Fase 2, intervento 3: generatore (20 dicembre 2026)
+
+- `npm run check` passato: 148 test in 12 file (prima 118 in 10). Bundle principale 647 kB (prima 636 kB), da ridurre nell’intervento dedicato.
+- Con l’approvazione del professionista sono stati aggiornati i dati di partenza di due test dell’intervento 1: davano per scontato che il vecchio generatore non raggiungesse l’obiettivo. Le verifiche sugli avvisi sono rimaste uguali.
+
+| Le stesse 20 settimane di prova | Prima | Dopo |
+|---|---|---|
+| Settimane generate | 16 | 20 |
+| Menu lontani da kcal o macro | 14 su 119 | 0 su 147 |
+| Porzioni sotto la metà o oltre il doppio della standard | 27% | 0% |
+| Pesce · legumi · carne rossa, pasti a settimana senza esclusioni | 6–7 · 0–4 · 2 | 4 · 3–6 · 0–1 |
+| Alimenti del catalogo raggiungibili | 43 | almeno 183 |
+| Tempo medio per settimana | 226 ms | 121 ms |
+
+- Prova su 22 profili con 25 pazienti casuali ciascuno: 4.025 menu, nessun errore, nessuna cena ripetuta nel pranzo successivo, 49 menu segnalati. Di questi 48 sono nel profilo vegano con 30% di proteine a 2000 kcal, che il catalogo non sempre raggiunge con porzioni normali: l’app lo segnala.
+- Provati nel browser con un paziente sintetico: modifica e salvataggio delle regole, generazione, avvisi, “Perché questo pasto” e sua scomparsa dopo una modifica, migrazione di un archivio dalla versione 3 alla 4.
+- Limite: fibre e saturi non influenzano ancora i menu reali, perché il catalogo non ne contiene i valori. Il comportamento è provato solo con numeri sintetici.
+- Limite: il generatore non valuta abbinamenti gastronomici, stagionalità, costo o micronutrienti.

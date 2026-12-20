@@ -62,8 +62,9 @@ export function macroEnergyPercentages(nutrients: Pick<Nutrients, 'protein' | 'c
   return { protein: proteinKcal / total * 100, carbs: carbsKcal / total * 100, fat: fatKcal / total * 100 }
 }
 
+/** The generator's explanation is left out: it counts the meals of the original week. */
 export function cloneVariant(variant: DayVariant, name: string): DayVariant {
-  return { ...structuredClone(variant), id: id(), name, meals: variant.meals.map(meal => ({ ...structuredClone(meal), id: id(), portions: meal.portions.map(portion => ({ ...structuredClone(portion), id: id(), alternatives: portion.alternatives?.map(a => ({ ...structuredClone(a), id: id() })) })) })) }
+  return { ...structuredClone(variant), id: id(), name, meals: variant.meals.map(({ reason: _reason, ...meal }) => ({ ...structuredClone(meal), id: id(), portions: meal.portions.map(portion => ({ ...structuredClone(portion), id: id(), alternatives: portion.alternatives?.map(a => ({ ...structuredClone(a), id: id() })) })) })) }
 }
 
 export function validateDiet(diet: Diet) {

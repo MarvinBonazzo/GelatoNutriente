@@ -32,7 +32,8 @@ export function DietEditor() {
   function updateVariant(change: (variant: DayVariant) => void) {
     editDraft(d => change(d.days.find(d => d.id === day.id)!.variants.find(v => v.id === variant.id)!))
   }
-  function changeMeal(meal: Meal) { updateVariant(v => { v.meals = v.meals.map(m => m.id === meal.id ? meal : m) }) }
+  function changeMeal(meal: Meal) { updateVariant(v => { // The explanation describes the generated portions: it would be wrong after an edit.
+    const { reason: _reason, ...edited } = meal; v.meals = v.meals.map(m => m.id === meal.id ? edited : m) }) }
   function replaceDraft(next: typeof draft, changed = false) {
     if (dirty && !window.confirm('Le modifiche del piano non sono salvate. Vuoi scartarle e aprire un altro piano?')) return
     setDraft(next, changed); setVariantId(''); setWeekday(0); setMealId(''); setError('')
@@ -45,7 +46,7 @@ export function DietEditor() {
   }
   function addFood(food: Food) {
     if (!activeMeal) return
-    updateVariant(v => { v.meals.find(m => m.id === activeMeal.id)!.portions.push(createPortion(food)) })
+    updateVariant(v => { const meal = v.meals.find(m => m.id === activeMeal.id)!; delete meal.reason; meal.portions.push(createPortion(food)) })
   }
   function duplicateVariant() {
     const copy = cloneVariant(variant, `Opzione ${day.variants.length + 1}`)

@@ -50,6 +50,7 @@ interface Patient extends Entity {
     macroTargets?: { carbsPercent: number; proteinPercent: number; fatPercent: number };
   };
   intake?: { preferences: string; exclusions: string; allergies: string; habits: string; /* più campi anamnestici opzionali */ preferredFoodIds: ID[]; excludedFoodIds: ID[] };
+  varietyRules?: { groups: Record<FoodGroup, { min: number; max: number }>; maxSameMain: number }; // pasti a settimana; assente = regole predefinite
   medications?: { id: ID; activeIngredient: string; product: string; notes: string; active: boolean }[];
 }
 ```
@@ -62,7 +63,9 @@ Il calcolo segue una sequenza esplicita: metodo energetico → mantenimento/TDEE
 
 `adjustmentKcal` è un’ulteriore correzione con segno decisa dal professionista. `targetKcal`, se valorizzato, ha priorità su tutti i calcoli e diventa il valore usato da riepiloghi e generatore. La ripartizione macro è separata e le tre percentuali devono totalizzare 100. `macroProfile` conserva il punto di partenza scelto; `macroTargets` conserva sempre i valori effettivi, anche quando il professionista li modifica.
 
-Il compilatore settimanale converte le percentuali in grammi con 4 kcal/g per carboidrati e proteine e 9 kcal/g per i grassi. Un’ottimizzazione deterministica modifica congiuntamente le porzioni entro limiti operativi per avvicinare energia, macro e distribuzione fra i cinque pasti. Le preferenze e le esclusioni identificate nel catalogo sono vincoli automatici; allergie, patologie, farmaci e testo libero restano informazioni da revisionare e non vengono interpretati come regole cliniche.
+Il compilatore settimanale converte le percentuali in grammi con 4 kcal/g per carboidrati e proteine e 9 kcal/g per i grassi. Ogni posto del menu (per esempio “secondo del pranzo”) accetta gli alimenti con il ruolo adatto, letto dal tipo (`kind`) e mai dal nome. Una ricerca deterministica sceglie gli alimenti rispettando `varietyRules`; poi un’ottimizzazione modifica congiuntamente le porzioni, entro minimo, massimo e passo del tipo, per avvicinare energia, macro e distribuzione fra i cinque pasti. Con gli stessi dati il risultato è sempre lo stesso; pazienti diversi ricevono menu diversi.
+
+In ordine di importanza: esclusioni e massimi settimanali (mai violati: se non bastano alimenti la generazione si ferma con una spiegazione); ripetizione dello stesso secondo, cena riproposta a pranzo il giorno dopo e minimi settimanali; vicinanza a kcal e macro; preferiti e rotazione. Nell’ottimizzazione lo scarto relativo delle kcal pesa 8, quello di ciascun macro 1,5, la distribuzione fra i pasti 0,2 e la distanza dalla porzione abituale 0,004: sono scelte operative dell’app. Fibre (almeno 25 g al giorno, EFSA 2017) e saturi (al massimo 10% dell’energia, OMS 26 gennaio 2026) pesano 0,4, ma solo quando il valore è presente in tutti gli alimenti utilizzabili: con dati parziali verrebbero premiati gli alimenti senza valore. Gli zuccheri non sono usati perché le soglie OMS riguardano gli zuccheri liberi, non quelli totali. Frutta e latte/yogurt restano entro 3 porzioni standard al giorno, la frutta secca entro 1. Le preferenze e le esclusioni identificate nel catalogo sono vincoli automatici; allergie, patologie, farmaci e testo libero restano informazioni da revisionare e non vengono interpretati come regole cliniche.
 
 Dopo la generazione, `findTargetDeviations` in [`src/domain/plan-check.ts`](../src/domain/plan-check.ts) confronta ogni variante con l’obiettivo e segnala gli scarti oltre ±5% delle kcal o ±5 punti percentuali per macro. La soglia è una scelta operativa del progetto del 20 dicembre 2026, non deriva da una linea guida. Gli avvisi sono calcolati e non vengono salvati: lo schema dei dati non cambia.
 
@@ -98,6 +101,7 @@ interface Meal {
   name: string;
   time?: string; // HH:mm, predisposto per un futuro campo nell’editor
   portions: Portion[];
+  reason?: string; // spiegazione del generatore: tolta da modifiche, copie e file condivisi
 }
 interface FoodPortion {
   id: ID;
@@ -128,6 +132,7 @@ interface Food extends Entity {
   isCustom: boolean;
   kind?: FoodKind;            // tipo di alimento: ruolo nel pasto, gruppo settimanale e porzione standard
   serving?: { typical: number; min: number; max: number; step: number }; // sostituisce la porzione standard
+  fallback?: boolean;         // proposto solo se preferito o se mancano le scelte abituali
   allergens?: AllergenId[];   // assente = non indicati; [] = nessuno dei 14
   allergensToCheck?: boolean; // la ricetta varia: leggere l'etichetta
   sourceDate?: LocalDate;
@@ -240,7 +245,7 @@ interface StudioProfile {
 }
 ```
 
-Il database mantiene il nome `gelatonutriente-v1` ed è alla versione Dexie 3. La migrazione alla 2 aggiunge lo store `studio` e marca come visibili i piani assegnati esistenti. La migrazione alla 3 aggiunge agli alimenti predefiniti soltanto i campi descrittivi mancanti (`kind`, `serving`, `allergens`, `allergensToCheck`, `sourceDate`, `status`): nomi, valori nutrizionali, alimenti personali e piani restano identici. Lo stesso completamento avviene quando si ripristina un vecchio backup. Nessuna migrazione elimina record. L’archivio JSON mantiene `schemaVersion: 1`: i nuovi campi sono facoltativi per leggere i backup precedenti.
+Il database mantiene il nome `gelatonutriente-v1` ed è alla versione Dexie 4. La migrazione alla 2 aggiunge lo store `studio` e marca come visibili i piani assegnati esistenti. La migrazione alla 3 aggiunge agli alimenti predefiniti soltanto i campi descrittivi mancanti (`kind`, `serving`, `allergens`, `allergensToCheck`, `sourceDate`, `status`): nomi, valori nutrizionali, alimenti personali e piani restano identici. La migrazione alla 4 ripete il completamento per aggiungere `fallback`. Lo stesso completamento avviene quando si ripristina un vecchio backup. Nessuna migrazione elimina record. L’archivio JSON mantiene `schemaVersion: 1`: i nuovi campi sono facoltativi per leggere i backup precedenti.
 
 `Backup` include `format: "gelatonutriente"`, `exportedAt`, array di pazienti, diete, alimenti, misurazioni, appuntamenti e liste spesa, più `studio?`. `parseBackup` valida con Zod, controlla ID e riferimenti, poi applica le regole del dominio. Solo dopo questa verifica `restoreBackup` sostituisce tutte le tabelle in una singola transazione. Le liste rese obsolete da revisioni successive restano ripristinabili e richiedono rigenerazione.
 

@@ -40,6 +40,10 @@ export class LocalDatabase extends Dexie {
     this.version(3).stores({}).upgrade(async transaction => {
       await transaction.table('foods').toCollection().modify((food, row) => { row.value = completeFromCatalog(food) })
     })
+    // Same completion, for archives already in version 3 when "fallback" was introduced.
+    this.version(4).stores({}).upgrade(async transaction => {
+      await transaction.table('foods').toCollection().modify((food, row) => { row.value = completeFromCatalog(food) })
+    })
   }
 }
 

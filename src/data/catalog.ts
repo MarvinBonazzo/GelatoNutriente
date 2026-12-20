@@ -10,7 +10,7 @@ export function completeFromCatalog(food: Food): Food {
   const original = food.isCustom ? undefined : defaultsById.get(food.id)
   if (!original) return food
   const completed = { ...food }
-  for (const key of ['kind', 'serving', 'allergens', 'allergensToCheck', 'sourceDate', 'status'] as const) {
+  for (const key of ['kind', 'serving', 'allergens', 'allergensToCheck', 'fallback', 'sourceDate', 'status'] as const) {
     if (completed[key] === undefined && original[key] !== undefined) Object.assign(completed, { [key]: structuredClone(original[key]) })
   }
   return completed

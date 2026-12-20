@@ -4,7 +4,8 @@ import { id, isLocalDate, now, validateDiet, validateNutrients } from './diet'
 import { validateAppointment } from './calendar'
 import { validateMeasurement } from './clinical'
 import { allergenLabels, foodKinds, validateFoodDetails } from './food-kinds'
-import type { AllergenId, Backup, Diet, Food, FoodKind } from './models'
+import type { AllergenId, Backup, Diet, Food, FoodGroup, FoodKind } from './models'
+import { groupLabels } from './variety'
 
 const identifier = z.string().min(1).max(150).refine(s => !/[\u0000-\u001f\u007f]/.test(s) && !['__proto__', 'constructor', 'prototype'].includes(s))
 const text = z.string().max(20000)
@@ -18,14 +19,15 @@ const gramsPerPortion = z.number().positive().max(10000)
 const food = z.object({
   ...entity, ...snapshot, isCustom: z.boolean(),
   kind: z.enum(Object.keys(foodKinds) as [FoodKind, ...FoodKind[]]).optional(), serving: z.object({ typical: gramsPerPortion, min: gramsPerPortion, max: gramsPerPortion, step: gramsPerPortion }).optional(),
-  allergens: z.array(z.enum(Object.keys(allergenLabels) as [AllergenId, ...AllergenId[]])).optional(), allergensToCheck: z.boolean().optional(), sourceDate: date.optional(), status: z.enum(['verified', 'indicative']).optional(),
+  allergens: z.array(z.enum(Object.keys(allergenLabels) as [AllergenId, ...AllergenId[]])).optional(), allergensToCheck: z.boolean().optional(), fallback: z.boolean().optional(), sourceDate: date.optional(), status: z.enum(['verified', 'indicative']).optional(),
 })
 const portionBase = z.object({ id: identifier, foodId: identifier, grams: z.number().positive().max(10000), foodSnapshot: z.object(snapshot) })
 const portion = portionBase.extend({ alternatives: z.array(portionBase).optional() })
-const meal = z.object({ id: identifier, name: text, time: text.optional(), portions: z.array(portion) })
+const meal = z.object({ id: identifier, name: text, time: text.optional(), portions: z.array(portion), reason: text.optional() })
 const variant = z.object({ id: identifier, name: text, meals: z.array(meal) })
 const day = z.object({ id: identifier, weekday: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), defaultVariantId: identifier, variants: z.array(variant).min(1) })
 const dietSchema = z.object({ ...entity, schemaVersion: z.literal(1), revision: z.number().int().nonnegative(), name: text, patientId: identifier.optional(), status: z.enum(['draft', 'assigned']), startsOn: date, endsOn: date.optional(), notes: text, days: z.array(day).length(7), patientVisible: z.boolean().optional(), assignedAt: instant.optional() })
+const weeklyRange = z.object({ min: z.number().int().min(0).max(14), max: z.number().int().min(0).max(14) }).refine(range => range.min <= range.max, 'Il minimo settimanale non può superare il massimo.')
 export const patientSchema = z.object({
   ...entity, name: text.min(1), goals: text, notes: text, assignedDietId: identifier.optional(), birthDate: date.optional(), heightCm: z.number().min(50).max(250).optional(), sexForFormula: z.enum(['female', 'male']).optional(),
   initialAssessment: z.object({ date, weightKg: z.number().positive().max(1000), heightCm: z.number().min(50).max(250), waistCm: z.number().positive().max(1000).optional() }).optional(),
@@ -40,6 +42,7 @@ export const patientSchema = z.object({
     macroTargets: z.object({ carbsPercent: z.number().min(0).max(100), proteinPercent: z.number().min(0).max(100), fatPercent: z.number().min(0).max(100) }).refine(v => Math.abs(v.carbsPercent + v.proteinPercent + v.fatPercent - 100) < .01, 'Le percentuali dei macronutrienti devono totalizzare 100.').optional(),
   }).optional(),
   intake: z.object({ preferences: text, exclusions: text, allergies: text, habits: text, mealsAndSchedule: text.optional(), workAndActivity: text.optional(), cookingAndBudget: text.optional(), hydration: text.optional(), sleepAndStress: text.optional(), digestion: text.optional(), conditions: text.optional(), supplements: text.optional(), alcoholAndSmoking: text.optional(), dietHistory: text.optional(), preferredFoodIds: z.array(identifier), excludedFoodIds: z.array(identifier) }).optional(),
+  varietyRules: z.object({ groups: z.record(z.enum(Object.keys(groupLabels) as [FoodGroup, ...FoodGroup[]]), weeklyRange), maxSameMain: z.number().int().min(1).max(14) }).optional(),
   medications: z.array(z.object({ id: identifier, activeIngredient: text, product: text, notes: text, active: z.boolean() })).optional(),
 })
 const positive = z.number().positive().max(1000).optional()
@@ -71,6 +74,8 @@ export function sharedPlan(diet: Diet) {
   const copy = structuredClone(diet)
   delete copy.patientId; delete copy.assignedAt
   copy.status = 'draft'; copy.patientVisible = false; copy.revision = 0
+  // The generator's notes can mention the patient's preferences.
+  for (const day of copy.days) for (const variant of day.variants) for (const meal of variant.meals) delete meal.reason
   return { format: 'gelatonutriente-plan' as const, schemaVersion: 1 as const, diet: copy }
 }
 export function parseSharedPlan(input: unknown): Diet {

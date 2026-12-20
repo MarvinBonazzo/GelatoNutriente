@@ -3,6 +3,9 @@ import type { AllergenId, Food, FoodCategory, FoodKind } from '../domain/models'
 type FoodRow = [name: string, category: FoodCategory, kcal: number, protein: number, carbs: number, fat: number, preparation: string, kind: FoodKind, allergens: AllergenId[], allergensToCheck?: true]
 const source = 'Valori medi indicativi per 100 g, da verificare nel database CREA o nella fonte primaria prima dell’uso clinico.'
 
+// Proposed only when preferred or when the usual foods of the same role are missing.
+const fallbackNames = new Set(['Semi di lino', 'Semi di sesamo', 'Semi di canapa', 'Olio di semi di girasole', 'Bevanda di soia senza zuccheri', 'Yogurt di soia bianco', 'Pane senza glutine'])
+
 const rows: FoodRow[] = [
   ['Riso basmati', 'Cereali', 354, 8.1, 78, 0.9, 'crudo', 'grain', []],
   ['Riso jasmine', 'Cereali', 356, 7.1, 79, 0.7, 'crudo', 'grain', []],
@@ -193,6 +196,6 @@ const rows: FoodRow[] = [
 export const extraFoods: Food[] = rows.map(([name, category, kcal, protein, carbs, fat, preparation, kind, allergens, allergensToCheck], index) => ({
   id: `food-${String(index + 73).padStart(3, '0')}`,
   name, category, per100g: { kcal, protein, carbs, fat }, preparation, source, isCustom: false,
-  kind, allergens, ...(allergensToCheck ? { allergensToCheck } : {}), sourceDate: '2026-09-10', status: 'indicative',
+  kind, allergens, ...(allergensToCheck ? { allergensToCheck } : {}), ...(fallbackNames.has(name) ? { fallback: true } : {}), sourceDate: '2026-09-10', status: 'indicative',
   createdAt: '2026-09-10T00:00:00.000Z', updatedAt: '2026-09-10T00:00:00.000Z',
 }))
