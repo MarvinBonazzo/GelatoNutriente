@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useMemo, useState } from 'react'
+import { lazy, memo, Suspense, useMemo, useState, type KeyboardEvent } from 'react'
 import { Pencil, Plus, Search, Wheat } from 'lucide-react'
 import { foodCategories, searchFoods } from '../domain/food-choices'
 import { describeAllergens, foodKinds } from '../domain/food-kinds'
@@ -28,10 +28,18 @@ export const FoodCatalog = memo(function FoodCatalog({ onAdd, mealName, full = f
   const [category, setCategory] = useState<FoodCategory | ''>('')
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<Food>()
+  const [added, setAdded] = useState('')
   const results = useMemo(() => searchFoods(foods, search, category), [foods, search, category])
+  const first = onAdd && mealName && search.trim() ? results[0] : undefined
+  function addFirst(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Enter' || event.repeat || event.nativeEvent.isComposing || !first) return
+    event.preventDefault(); onAdd!(first); setAdded(`Aggiunto a ${mealName}: ${first.name}`)
+    event.currentTarget.select() // The next food can be typed straight away.
+  }
   return <section className={`catalog panel ${full ? 'catalog-full' : ''}`} id="food-catalog" aria-label="Catalogo alimenti">
     <div className="catalog-title"><div><h2>Alimenti</h2><p>{full ? `${foods.length} alimenti nel tuo catalogo` : mealName ? `Aggiungi a: ${mealName}` : 'Seleziona un pasto per aggiungere'}</p></div><button className="icon-button" aria-label="Crea nuovo alimento" onClick={() => setCreating(true)}><Plus size={20} /></button></div>
-    <label className="search-box"><Search size={18} /><input aria-label="Cerca un alimento" placeholder="Cerca un alimento…" value={search} onChange={e => setSearch(e.target.value)} /></label>
+    <label className="search-box"><Search size={18} /><input aria-label="Cerca un alimento" placeholder="Cerca un alimento…" value={search} onChange={e => { setSearch(e.target.value); setAdded('') }} onKeyDown={addFirst} /></label>
+    {onAdd && <p className="search-status" role="status">{added || (first && `Invio aggiunge: ${first.name}`)}</p>}
     <select aria-label="Filtra per categoria" value={category} onChange={e => setCategory(e.target.value as FoodCategory | '')}><option value="">Tutte le categorie</option>{foodCategories.map(category => <option key={category}>{category}</option>)}</select>
     <div className="catalog-label"><span>{results.length} ALIMENTI</span><span>PER 100 G</span></div>
     <div className="food-results">{results.map(food => <div key={food.id} className="food-item">

@@ -1,6 +1,7 @@
-import { lazy, memo, Suspense, useCallback, useMemo, useState } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { ArrowDown, Check, CheckCheck, Columns2, Copy, CopyPlus, Eye, FilePlus2, Plus, Save, Sparkles, Trash2, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { isSaveShortcut } from '../app/keyboard'
 import { cloneVariant, createDiet, createPortion, id, sampleDiet, variantNutrients, weekdays } from '../domain/diet'
 import type { DayVariant, Diet, DietDay, Food, Meal } from '../domain/models'
 import { useAppStore } from '../store/app-store'
@@ -75,6 +76,16 @@ export function DietEditor() {
     catch (error) { setError(error instanceof Error ? error.message : 'Non è stato possibile salvare. Riprova.') }
     finally { setSaving(false) }
   }
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!isSaveShortcut(event)) return
+    event.preventDefault() // The browser would offer to save the web page.
+    if (!event.repeat && !saving && !document.querySelector('dialog[open]')) void save()
+  })
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKeyDown(event)
+    window.addEventListener('keydown', listener)
+    return () => window.removeEventListener('keydown', listener)
+  }, [])
   const activeMealId = activeMeal?.id
   const addFood = useCallback((food: Food) => {
     if (!activeMealId) return
@@ -115,9 +126,9 @@ export function DietEditor() {
       <DayCard day={day} variantId={variant.id} activeMealId={activeMealId} onChangeMeal={changeMeal} onSelectMeal={selectMeal} onRemoveMeal={removeMeal} />
       <button className="add-meal" onClick={() => { setMealName(''); setModal('meal') }}><Plus size={17} />Aggiungi un pasto</button>
       <label className="plan-notes">Note per il paziente<textarea rows={3} maxLength={5000} value={draft.notes} placeholder="Indicazioni, sostituzioni e consigli da accompagnare al piano…" onChange={e => editDraft(d => { d.notes = e.target.value })} /></label>
-    </div><aside className="editor-sidebar"><FoodCatalog onAdd={addFood} mealName={activeMeal?.name} /><div className="helper-note"><span className="helper-icon"><ArrowDown size={16} /></span><div><strong>Ogni porzione conta</strong><p>Aggiungi un alimento, poi modifica i grammi nel pasto. I totali si aggiornano subito.</p></div></div></aside></div>
+    </div><aside className="editor-sidebar"><FoodCatalog onAdd={addFood} mealName={activeMeal?.name} /><div className="helper-note"><span className="helper-icon"><ArrowDown size={16} /></span><div><strong>Ogni porzione conta</strong><p>Aggiungi un alimento, poi modifica i grammi nel pasto. I totali si aggiornano subito.</p><p>Da tastiera: <kbd>Invio</kbd> nella ricerca aggiunge il primo alimento, <kbd>Ctrl+S</kbd> o <kbd>⌘S</kbd> salva il piano.</p></div></div></aside></div>
     {error && <p className="error" role="alert">{error}</p>}
-    <footer className="save-bar"><div><span className="save-bar-title">{draft.name || 'Piano senza nome'}</span><span>{filledDays}/7 giorni · {draft.patientId ? patients.find(p => p.id === draft.patientId)?.name : 'Nessun paziente selezionato'}</span></div><div className="save-actions"><button className="button secondary" disabled={saving} onClick={() => save()}><Save size={17} />{saving ? 'Salvataggio…' : 'Salva piano'}</button><button className="button" disabled={saving || !draft.patientId} title={!draft.patientId ? 'Seleziona prima un paziente' : undefined} onClick={() => save(true)}><Check size={18} />Assegna piano</button></div></footer>
+    <footer className="save-bar"><div><span className="save-bar-title">{draft.name || 'Piano senza nome'}</span><span>{filledDays}/7 giorni · {draft.patientId ? patients.find(p => p.id === draft.patientId)?.name : 'Nessun paziente selezionato'}</span></div><div className="save-actions"><button className="button secondary" disabled={saving} aria-keyshortcuts="Control+S Meta+S" title="Ctrl+S oppure ⌘S" onClick={() => save()}><Save size={17} />{saving ? 'Salvataggio…' : 'Salva piano'}</button><button className="button" disabled={saving || !draft.patientId} title={!draft.patientId ? 'Seleziona prima un paziente' : undefined} onClick={() => save(true)}><Check size={18} />Assegna piano</button></div></footer>
     {modal === 'patient' && <Modal title="Nuovo paziente" onClose={() => setModal(null)}><LoadBoundary inline><Suspense fallback={<p role="status">Caricamento…</p>}><PatientForm onSaved={patient => { editDraft(d => { d.patientId = patient.id; d.status = 'draft' }); setModal(null) }} onCancel={() => setModal(null)} /></Suspense></LoadBoundary></Modal>}
     {modal === 'duplicate' && <DuplicateDialog onClose={() => setModal(null)} onCopy={copy => {
       openDraft(copy, true); setModal(null)
