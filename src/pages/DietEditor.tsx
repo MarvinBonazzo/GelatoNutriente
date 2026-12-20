@@ -1,5 +1,5 @@
 import { lazy, memo, Suspense, useCallback, useMemo, useState } from 'react'
-import { ArrowDown, Check, CheckCheck, Copy, CopyPlus, Eye, FilePlus2, Plus, Save, Sparkles, Trash2, UserPlus } from 'lucide-react'
+import { ArrowDown, Check, CheckCheck, Columns2, Copy, CopyPlus, Eye, FilePlus2, Plus, Save, Sparkles, Trash2, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cloneVariant, createDiet, createPortion, id, sampleDiet, variantNutrients, weekdays } from '../domain/diet'
 import type { DayVariant, Diet, DietDay, Food, Meal } from '../domain/models'
@@ -13,6 +13,7 @@ import { LoadBoundary } from '../components/LoadBoundary'
 import { DietActions } from '../components/DietActions'
 import { DietGenerator } from '../components/DietGenerator'
 import { DuplicateDialog } from '../components/DuplicateDialog'
+import { VariantsDialog } from '../components/VariantsDialog'
 import { estimateEnergyNeeds, resolveEnergyTarget } from '../domain/clinical'
 import { explainTarget } from '../domain/explain'
 import { personForWarnings, planWarnings } from '../domain/intake-warnings'
@@ -32,7 +33,7 @@ export function DietEditor() {
   const [mealId, setMealId] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [modal, setModal] = useState<'patient' | 'meal' | 'duplicate' | null>(null)
+  const [modal, setModal] = useState<'patient' | 'meal' | 'duplicate' | 'variants' | null>(null)
   const [mealName, setMealName] = useState('')
   const day = draft.days.find(d => d.weekday === weekday)!
   const variant = day.variants.find(v => v.id === variantId) ?? day.variants.find(v => v.id === day.defaultVariantId) ?? day.variants[0]
@@ -107,7 +108,7 @@ export function DietEditor() {
     <div className="week-tabs" role="tablist" aria-label="Giorni della settimana">{draft.days.map(d => <DayTab key={d.id} day={d} selected={d.weekday === weekday} onSelect={selectDay} />)}</div>
     <div className="editor-layout"><div className="editor-main">
       <div className="day-heading"><div><h2>{weekdays[weekday]}</h2><span>{variant.meals.length} pasti · {day.variants.length} {day.variants.length === 1 ? 'variante' : 'varianti'}</span></div><label className="copy-day"><Copy size={15} /><select aria-label="Copia giornata in" value="" onChange={e => copyDay(Number(e.target.value))}><option value="" disabled>Copia giornata in…</option>{weekdays.map((name, i) => i !== weekday && <option value={i} key={name}>{name}</option>)}</select></label></div>
-      <div className="variant-bar"><div className="variant-tabs" aria-label="Varianti del giorno">{day.variants.map(v => <button key={v.id} aria-pressed={variant.id === v.id} className={variant.id === v.id ? 'active' : ''} onClick={() => { setVariantId(v.id); setMealId('') }}>{v.id === day.defaultVariantId && <Check size={13} />}{v.name}</button>)}<button className="variant-add" onClick={duplicateVariant}><Plus size={15} />Variante</button></div></div>
+      <div className="variant-bar"><div className="variant-tabs" aria-label="Varianti del giorno">{day.variants.map(v => <button key={v.id} aria-pressed={variant.id === v.id} className={variant.id === v.id ? 'active' : ''} onClick={() => { setVariantId(v.id); setMealId('') }}>{v.id === day.defaultVariantId && <Check size={13} />}{v.name}</button>)}<button className="variant-add" onClick={duplicateVariant}><Plus size={15} />Variante</button>{day.variants.length > 1 && <button className="variant-add" onClick={() => setModal('variants')}><Columns2 size={15} />Confronta</button>}</div></div>
       <div className="variant-meta"><label><span className="sr-only">Nome variante</span><input aria-label="Nome variante" maxLength={60} value={variant.name} onChange={e => updateVariant(v => { v.name = e.target.value })} /></label>{variant.id !== day.defaultVariantId ? <button className="text-link" onClick={() => editDraft(d => { d.days.find(d => d.id === day.id)!.defaultVariantId = variant.id })}>Usa come principale</button> : <span><CheckCheck size={14} />Principale</span>}{day.variants.length > 1 && <button className="icon-button" aria-label="Elimina variante" onClick={() => { if (!window.confirm(`Eliminare la variante “${variant.name}” e i suoi pasti?`)) return; editDraft(d => { const current = d.days.find(d => d.id === day.id)!; current.variants = current.variants.filter(v => v.id !== variant.id); if (current.defaultVariantId === variant.id) current.defaultVariantId = current.variants[0].id }); setVariantId(''); setMealId('') }}><Trash2 size={15} /></button>}</div>
       <NutrientSummary nutrients={nutrients} targetKcal={activeTargetKcal} macroTargets={activePatient?.energyProfile?.macroTargets} explainTarget={explainActiveTarget} />
       <IntakeWarnings title="Da valutare nel piano" warnings={warnings} />
@@ -122,6 +123,7 @@ export function DietEditor() {
       openDraft(copy, true); setModal(null)
       useAppStore.getState().notify(`Ora stai lavorando sulla copia “${copy.name}”. Salva il piano per conservarla.`)
     }} />}
+    {modal === 'variants' && <VariantsDialog day={day} openId={variant.id} targetKcal={activeTargetKcal} onClose={() => setModal(null)} onOpen={id => { setVariantId(id); setMealId(''); setModal(null) }} />}
     {modal === 'meal' && <Modal title="Aggiungi un pasto" onClose={() => setModal(null)}><form className="form-stack" onSubmit={e => { e.preventDefault(); if (!mealName.trim()) return; const meal = { id: id(), name: mealName.trim(), portions: [] }; updateVariant(v => { v.meals.push(meal) }); setMealId(meal.id); setModal(null) }}><label>Nome del pasto<input autoFocus required maxLength={60} value={mealName} onChange={e => setMealName(e.target.value)} placeholder="Es. Spuntino serale" /></label><button className="button">Aggiungi pasto</button></form></Modal>}
   </>
 }

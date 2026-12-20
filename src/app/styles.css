@@ -513,5 +513,10 @@ main { padding: 36px 40px 0; max-width: 1500px; margin: 0 auto; min-height: calc
   .anthropometry-grid strong { font-size: 19px; }
   .anthropometry-reference { padding: 13px; }
 }
+.modal:has(.variant-comparison) { width: min(900px, calc(100% - 28px)); }
+.variant-comparison .data-table { margin-bottom: 14px; }.variant-comparison .data-table th, .variant-comparison .data-table td { padding: 10px; vertical-align: top; white-space: normal; min-width: 150px; line-height: 1.6; }
+.variant-comparison .data-table tbody th { min-width: 110px; color: #243b36; font-size: 13px; }.variant-comparison .data-table thead th { color: #243b36; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.variant-comparison small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }.variant-comparison ul { list-style: none; margin: 0; padding: 0; }
+.variant-comparison .different { background: #faf7ee; }.variant-comparison tfoot td { border-bottom: 0; }
 .modal:has(.anthropometry) { width: min(800px, calc(100% - 28px)); }
 .modal .anthropometry > header { display: block; }
