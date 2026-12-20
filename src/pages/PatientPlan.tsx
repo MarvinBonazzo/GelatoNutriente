@@ -3,6 +3,7 @@ import { ArrowLeft, ClipboardList, ShoppingBasket } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { DayCard } from '../components/DayCard'
 import { NutrientSummary } from '../components/NutrientSummary'
+import { dayTabId, WeekTabs } from '../components/WeekTabs'
 import { variantNutrients, weekdays } from '../domain/diet'
 import { useAppStore } from '../store/app-store'
 import { addYears, patientDiets, resolveEnergyTarget } from '../domain/clinical'
@@ -31,11 +32,13 @@ export function PatientPlan({ preview = false }: { preview?: boolean }) {
       <DietActions diet={diet} />
       {!preview && diet.endsOn && <p className="field-hint">Visibile fino al {new Date(`${addYears(diet.endsOn, 1)}T12:00:00`).toLocaleDateString('it-IT')}. L’archivio dello studio non viene cancellato.</p>}
       <div className="patient-plan-actions"><div className="plan-period">Dal {new Date(`${diet.startsOn}T12:00:00`).toLocaleDateString('it-IT')}{diet.endsOn ? ` al ${new Date(`${diet.endsOn}T12:00:00`).toLocaleDateString('it-IT')}` : ' · Schema settimanale'}</div>{!preview && <Link className="button secondary" to="/paziente/spesa"><ShoppingBasket size={17} />Lista della spesa</Link>}</div>
-      <div className="week-tabs" role="tablist" aria-label="Giorni della dieta">{weekdays.map((name, i) => <button key={name} role="tab" aria-selected={weekday === i} className={weekday === i ? 'active' : ''} onClick={() => { setWeekday(i); setVariantId('') }}><span>{name}</span></button>)}</div>
+      <WeekTabs label="Giorni della dieta" panelId="giorno-paziente" weekday={weekday} onSelect={day => { setWeekday(day); setVariantId('') }} />
+      <div role="tabpanel" id="giorno-paziente" aria-labelledby={dayTabId('giorno-paziente', weekday)}>
       <div className="day-heading"><h2>{weekdays[weekday]}</h2><span>{variant.meals.length} pasti</span></div>
       {day.variants.length > 1 && <label className="variant-selector">Scegli una delle alternative della giornata<select value={variant.id} onChange={e => setVariantId(e.target.value)}>{day.variants.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>}
       <NutrientSummary nutrients={variantNutrients(variant)} targetKcal={targetKcal} macroTargets={patient?.energyProfile?.macroTargets} />
       <DayCard day={day} variantId={variant.id} readOnly />
+      </div>
       {diet.notes && <section className="panel patient-notes"><h2>Note del piano</h2><p>{diet.notes}</p></section>}
     </>}
   </div>
