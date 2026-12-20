@@ -93,6 +93,7 @@ Le formule di peso sono riferimenti storici per adulti, non prescrizioni automat
 docs/
   data-model.md      Modelli, relazioni, invarianti e migrazione REST
   verification.md    Controlli eseguiti e limiti della verifica
+  nutrition-sources.md  Licenze e scelta delle fonti per i valori nutrizionali
 public/              Favicon e .nojekyll
 src/
   app/               Shell, routing e CSS responsive
@@ -133,7 +134,7 @@ Ogni alimento ha un **tipo** (per esempio “Pane e simili” o “Pesce fresco�
 
 Il catalogo iniziale contiene **249 alimenti comuni**, inclusi fagiolini verdi e un assortimento più ampio di cereali, proteine animali e vegetali, latticini, legumi, verdura, frutta, semi, grassi e alternative vegetali. Ogni record contiene nome, categoria, preparazione, kcal, proteine, carboidrati e grassi per 100 g. I numeri sono **valori medi indicativi per questo prototipo**, non un’estrazione certificata di CREA: preparazione, marca, parte edibile e criterio di calcolo dei carboidrati possono cambiare i valori reali.
 
-Prima di impiegarli per piani reali, sostituisci o integra il catalogo con valori verificati e una fonte coerente. Il form “Nuovo alimento” consente di inserire la fonte dell’etichetta. Le [tabelle CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/ricerca-per-alimento) sono un riferimento da consultare e validare, **non la fonte dichiarata del dataset incluso**.
+Prima di impiegarli per piani reali, sostituisci o integra il catalogo con valori verificati e una fonte coerente. Il form “Nuovo alimento” consente di inserire la fonte dell’etichetta. Le [tabelle CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/ricerca-per-alimento) sono un riferimento da consultare e validare, **non la fonte dichiarata del dataset incluso**. Licenze di CREA e USDA, differenze fra le due banche dati e alternative sono in [`docs/nutrition-sources.md`](docs/nutrition-sources.md).
 
 ## Persistenza e futuro backend
 
