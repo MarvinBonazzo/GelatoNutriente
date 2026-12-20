@@ -17,7 +17,7 @@ export function DuplicateDialog({ onCopy, onClose }: { onCopy: (copy: Diet) => v
     event.preventDefault(); if (!name.trim()) return
     onCopy(duplicateDiet(diet, { name, patientId: patientId || undefined, ...dates, keepNotes }))
   }}>
-    <p>Crea una bozza con gli stessi pasti, porzioni e varianti. Il piano di partenza non cambia{diet.status === 'assigned' && ' e resta assegnato finché non assegni la copia'}.</p>
+    <p>Crea una bozza con gli stessi pasti, porzioni e varianti. Il piano di partenza non cambia{diet.status === 'assigned' && (patientId === diet.patientId ? ' e resta assegnato finché non assegni la copia' : ' e resta assegnato al suo paziente')}.</p>
     {dirty && <p className="shopping-warning">Il piano aperto ha modifiche non salvate: saranno nella copia, mentre l’originale resterà all’ultima versione salvata. Per averle in entrambi, chiudi e salva prima il piano.</p>}
     <label>Nome della copia<input autoFocus required maxLength={120} value={name} onChange={event => setName(event.target.value)} /></label>
     <label>Paziente<select value={patientId} onChange={event => { setPatientId(event.target.value); setKeepNotes(event.target.value === (diet.patientId ?? '')) }}><option value="">Nessun paziente</option>{patients.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>

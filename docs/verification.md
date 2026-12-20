@@ -154,3 +154,19 @@ Misura su un piano di 7 giorni con 2 varianti, 249 alimenti in catalogo e 100 mo
 - Provato nel browser, anche alla larghezza di un telefono (375 px): totali, “Perché questo pasto” rimosso dopo la modifica, alternativa doppia tolta, salvataggio e rilettura, pulsante assente nella vista paziente.
 - Corretto un difetto precedente: alla chiusura di ogni finestra il fuoco della tastiera torna al pulsante che l’aveva aperta. Verificato su sei finestre.
 - Limiti: confronta solo energia e macronutrienti, su valori indicativi; gli alimenti “Non usare nel generatore” (per esempio l’albume) non compaiono fra le proposte degli altri tipi.
+
+## Duplica, confronta, tastiera e leggibilità (20 dicembre 2026)
+
+- `npm run check` passato: 208 test in 22 file; JavaScript iniziale 381 kB. Nessuna modifica alla struttura dei dati.
+- **Duplica piano**: test su contenuti, identificatori nuovi, variante principale, storia di assegnazione azzerata, durata e cambio dell’ora legale. Nel browser: copia salvata accanto all’originale, che mantiene date e contenuto.
+- **Confronta varianti**: stessi totali dell’editor; i pasti si abbinano per nome e l’ordine degli alimenti non conta come differenza.
+- **Tastiera**: `Ctrl+S` non salva mentre una finestra è aperta; `Invio` con la ricerca vuota non aggiunge nulla; `Alt+freccia` resta al browser.
+- **Contrasto** misurato su 6.822 testi in 9 pagine e 7 finestre, alla larghezza di un computer. La soglia è 4,5 (3 per i testi grandi), WCAG 2 livello AA:
+
+| | Prima | Dopo |
+|---|---|---|
+| Testi sotto la soglia | 1.635 | 0 |
+| Contrasto più basso | 2,69 | almeno 4,5 |
+
+- `contrast.test.ts` blocca l’introduzione di colori di testo poco leggibili. Nessun pulsante, campo o collegamento è risultato senza nome per i lettori di schermo.
+- Limiti: la misura è uno strumento scritto per questo progetto, non una certificazione di accessibilità. Non provati un lettore di schermo reale, i PDF e i colori del grafico.
