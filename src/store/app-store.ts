@@ -76,7 +76,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ notice: saved.status === 'assigned' ? 'Piano salvato e assegnato al paziente.' : 'Piano salvato in questo browser.' })
   },
   async savePatient(patient) { await repositories.patients.save(patient); await get().refresh(); set({ notice: 'Paziente salvato.' }) },
-  async saveFood(food) { await repositories.foods.save(food); await get().refresh(); set({ notice: 'Alimento aggiunto al catalogo.' }) },
+  async saveFood(food) { await repositories.foods.save(food); await get().refresh(); set({ notice: 'Alimento salvato nel catalogo.' }) },
   async saveShoppingList(list) { await repositories.saveShoppingList(list); await get().refresh(); set({ notice: 'Lista della spesa generata e salvata.' }) },
   async checkShoppingItem(listId, generationId, foodId, checked) {
     await repositories.setShoppingItemChecked(listId, generationId, foodId, checked)

@@ -16,6 +16,12 @@ export interface Nutrients {
   protein: number
   carbs: number
   fat: number
+  /** Optional details: a missing value means "unknown", never zero. Grams, except sodium in milligrams. */
+  fiber?: number
+  /** Total sugars, not the "free sugars" of the WHO guideline. */
+  sugars?: number
+  saturatedFat?: number
+  sodiumMg?: number
 }
 
 export interface Patient extends Entity {
@@ -67,6 +73,12 @@ export interface Patient extends Entity {
 }
 
 export type FoodCategory = 'Cereali' | 'Proteine' | 'Latticini' | 'Legumi' | 'Verdura' | 'Frutta' | 'Grassi e frutta secca' | 'Altro'
+/** What a food is for, so that the generator never depends on its name. Definitions are in food-kinds.ts. */
+export type FoodKind = 'breakfast-cereal' | 'bread' | 'grain' | 'tuber' | 'milk' | 'yogurt' | 'fish' | 'preserved-fish' | 'cooked-legumes' | 'dry-legumes' | 'soy-protein' | 'plant-alternative' | 'eggs' | 'white-meat' | 'red-meat' | 'processed-meat' | 'fresh-cheese' | 'aged-cheese' | 'vegetable' | 'leafy-salad' | 'fruit' | 'dried-fruit' | 'nuts' | 'oil' | 'none'
+/** Practical portion in grams, in multiples of "step". */
+export interface FoodServing { typical: number; min: number; max: number; step: number }
+/** The fourteen groups of Regulation (EU) 1169/2011, Annex II. */
+export type AllergenId = 'gluten' | 'crustaceans' | 'eggs' | 'fish' | 'peanuts' | 'soy' | 'milk' | 'nuts' | 'celery' | 'mustard' | 'sesame' | 'sulphites' | 'lupin' | 'molluscs'
 export interface Food extends Entity {
   name: string
   category: FoodCategory
@@ -75,6 +87,17 @@ export interface Food extends Entity {
   preparation: string
   source: string
   isCustom: boolean
+  /** Missing in older personal foods: the generator ignores them until the professional chooses a kind. */
+  kind?: FoodKind
+  /** Overrides the standard portion of the kind. */
+  serving?: FoodServing
+  /** Allergens of the ingredient itself; missing means "not recorded", not "none". */
+  allergens?: AllergenId[]
+  /** The recipe changes between products: the label must be read. */
+  allergensToCheck?: boolean
+  /** When the values were recorded or last checked against the source. */
+  sourceDate?: LocalDate
+  status?: 'verified' | 'indicative'
 }
 
 export interface FoodPortion {

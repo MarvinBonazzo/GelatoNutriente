@@ -30,7 +30,7 @@ npm run preview    # Anteprima della build, normalmente sulla porta 4173
 
 1. **Piani alimentari**: crea un piano, imposta nome, paziente, periodo e note.
 2. **Settimana**: sette giorni indipendenti, ciascuno con cinque pasti iniziali modificabili. Puoi aggiungere o eliminare pasti.
-3. **Alimenti e porzioni**: cerca in un catalogo di 249 alimenti, aggiungi l’alimento al pasto selezionato e modifica i grammi. Calorie, grammi e percentuali energetiche dei macronutrienti si aggiornano immediatamente.
+3. **Alimenti e porzioni**: cerca in un catalogo di 249 alimenti, aggiungi l’alimento al pasto selezionato e modifica i grammi. Calorie, grammi e percentuali energetiche dei macronutrienti si aggiornano immediatamente. In “Alimenti” ogni voce mostra uso nel generatore, allergeni, fonte, data e stato (verificato o indicativo) e si può modificare con la matita: i piani già creati non cambiano.
 4. **Alternative**: “+ Variante” duplica la variante aperta con nuovi identificatori. Rinominala e modifica i pasti; il segno di spunta indica quella principale. Le alternative non si sommano.
 5. **Copia giornata**: copia tutti i pasti e le varianti su un altro giorno. Se il destinatario ha alimenti, viene richiesta conferma della sostituzione.
 6. **Pazienti**: aggiungi e modifica nome, obiettivi e note; apri il relativo piano.
@@ -127,13 +127,15 @@ Patient ──< Diet ──< DietDay ──< DayVariant ──< Meal ──< Por
 
 ## Dataset alimenti
 
+Ogni alimento ha un **tipo** (per esempio “Pane e simili” o “Pesce fresco”) che decide quale posto può occupare nei pasti generati e quale porzione usare. Le porzioni standard vengono dalla [tabella IEO Smartfood](https://www.smartfood.ieo.it/media/p02bkul0/smartfood-tab-porzioni-e-frequenze-completa.pdf), basata su LARN 2024 (SINU) e linee guida CREA 2018, consultata il 20 dicembre 2026; minimo, massimo e passo sono limiti operativi dell’app. Fibre, zuccheri, saturi e sodio sono facoltativi: nel catalogo iniziale non sono presenti e un valore mancante è mostrato come “non noto”, mai come zero. Gli allergeni seguono i 14 gruppi del Regolamento (UE) 1169/2011 e descrivono l’ingrediente: per i prodotti confezionati va sempre letta l’etichetta.
+
 Il catalogo iniziale contiene **249 alimenti comuni**, inclusi fagiolini verdi e un assortimento più ampio di cereali, proteine animali e vegetali, latticini, legumi, verdura, frutta, semi, grassi e alternative vegetali. Ogni record contiene nome, categoria, preparazione, kcal, proteine, carboidrati e grassi per 100 g. I numeri sono **valori medi indicativi per questo prototipo**, non un’estrazione certificata di CREA: preparazione, marca, parte edibile e criterio di calcolo dei carboidrati possono cambiare i valori reali.
 
 Prima di impiegarli per piani reali, sostituisci o integra il catalogo con valori verificati e una fonte coerente. Il form “Nuovo alimento” consente di inserire la fonte dell’etichetta. Le [tabelle CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/ricerca-per-alimento) sono un riferimento da consultare e validare, **non la fonte dichiarata del dataset incluso**.
 
 ## Persistenza e futuro backend
 
-Il database IndexedDB si chiama `gelatonutriente-v1`. La struttura è alla versione Dexie **2**, con migrazione non distruttiva dalla versione 1 per intestazione e visibilità dei piani, e il seed degli alimenti è eseguito una sola volta in una transazione. Per aggiungere campi o trasformare dati persistenti, incrementa la versione Dexie e usa una migrazione `.upgrade(...)`; non rinominare il database per una normale modifica dello schema.
+Il database IndexedDB si chiama `gelatonutriente-v1`. La struttura è alla versione Dexie **3**, con migrazioni non distruttive: dalla 1 alla 2 per intestazione e visibilità dei piani, dalla 2 alla 3 per uso, allergeni, data della fonte e stato degli alimenti predefiniti, e il seed degli alimenti è eseguito una sola volta in una transazione. Per aggiungere campi o trasformare dati persistenti, incrementa la versione Dexie e usa una migrazione `.upgrade(...)`; non rinominare il database per una normale modifica dello schema.
 
 I componenti usano lo store, che richiama i repository definiti in `src/repositories/contracts.ts`. Per migrare:
 

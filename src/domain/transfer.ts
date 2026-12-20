@@ -3,17 +3,23 @@ import { z } from 'zod'
 import { id, isLocalDate, now, validateDiet, validateNutrients } from './diet'
 import { validateAppointment } from './calendar'
 import { validateMeasurement } from './clinical'
-import type { Backup, Diet, Food } from './models'
+import { allergenLabels, foodKinds, validateFoodDetails } from './food-kinds'
+import type { AllergenId, Backup, Diet, Food, FoodKind } from './models'
 
 const identifier = z.string().min(1).max(150).refine(s => !/[\u0000-\u001f\u007f]/.test(s) && !['__proto__', 'constructor', 'prototype'].includes(s))
 const text = z.string().max(20000)
 const date = z.string().refine(isLocalDate)
 const instant = z.string().refine(s => Number.isFinite(Date.parse(s)))
 const entity = { id: identifier, createdAt: instant, updatedAt: instant }
-const nutrients = z.object({ kcal: z.number().min(0).max(1000), protein: z.number().min(0).max(100), carbs: z.number().min(0).max(100), fat: z.number().min(0).max(100) })
+const nutrients = z.object({ kcal: z.number().min(0).max(1000), protein: z.number().min(0).max(100), carbs: z.number().min(0).max(100), fat: z.number().min(0).max(100), fiber: z.number().min(0).max(100).optional(), sugars: z.number().min(0).max(100).optional(), saturatedFat: z.number().min(0).max(100).optional(), sodiumMg: z.number().min(0).max(40000).optional() })
 const category = z.enum(['Cereali', 'Proteine', 'Latticini', 'Legumi', 'Verdura', 'Frutta', 'Grassi e frutta secca', 'Altro'])
 const snapshot = { name: text, per100g: nutrients, preparation: text, category, source: text }
-const food = z.object({ ...entity, ...snapshot, isCustom: z.boolean() })
+const gramsPerPortion = z.number().positive().max(10000)
+const food = z.object({
+  ...entity, ...snapshot, isCustom: z.boolean(),
+  kind: z.enum(Object.keys(foodKinds) as [FoodKind, ...FoodKind[]]).optional(), serving: z.object({ typical: gramsPerPortion, min: gramsPerPortion, max: gramsPerPortion, step: gramsPerPortion }).optional(),
+  allergens: z.array(z.enum(Object.keys(allergenLabels) as [AllergenId, ...AllergenId[]])).optional(), allergensToCheck: z.boolean().optional(), sourceDate: date.optional(), status: z.enum(['verified', 'indicative']).optional(),
+})
 const portionBase = z.object({ id: identifier, foodId: identifier, grams: z.number().positive().max(10000), foodSnapshot: z.object(snapshot) })
 const portion = portionBase.extend({ alternatives: z.array(portionBase).optional() })
 const meal = z.object({ id: identifier, name: text, time: text.optional(), portions: z.array(portion) })
@@ -56,7 +62,7 @@ export function parseBackup(input: unknown): Backup {
   for (const m of b.measurements) { validateMeasurement(m); if (!patientIds.has(m.patientId)) throw new Error('Paziente della misurazione non presente.') }
   for (const a of b.appointments) { validateAppointment(a); if (!patientIds.has(a.patientId)) throw new Error('Paziente dell’appuntamento non presente.') }
   for (const s of b.shoppingLists) if (!dietIds.has(s.dietId) || (s.patientId && !patientIds.has(s.patientId))) throw new Error('Riferimento della lista della spesa non valido.')
-  b.foods.forEach(f => validateNutrients(f.per100g))
+  b.foods.forEach(f => { validateNutrients(f.per100g); validateFoodDetails(f) })
   return b
 }
 

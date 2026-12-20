@@ -10,7 +10,10 @@ type LocalDate = string;  // YYYY-MM-DD, ad esempio "2026-09-08"
 type Instant = string;    // ISO UTC, ad esempio "2026-09-08T08:30:00.000Z"
 type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6; // lunedì = 0
 interface Entity { id: ID; createdAt: Instant; updatedAt: Instant }
-interface Nutrients { kcal: number; protein: number; carbs: number; fat: number }
+interface Nutrients {
+  kcal: number; protein: number; carbs: number; fat: number;
+  fiber?: number; sugars?: number; saturatedFat?: number; sodiumMg?: number; // assente = non noto, mai zero
+}
 ```
 
 Le entità persistenti hanno date di creazione/aggiornamento. Giorni, varianti, pasti e porzioni sono oggetti annidati nel piano, ciascuno con ID stabile. I valori nutrizionali sono per **100 g** e i macro in **grammi**. Nessun campo contiene `Date`, `Map` o funzioni.
@@ -123,8 +126,16 @@ interface Food extends Entity {
   preparation: string;
   source: string;
   isCustom: boolean;
+  kind?: FoodKind;            // tipo di alimento: ruolo nel pasto, gruppo settimanale e porzione standard
+  serving?: { typical: number; min: number; max: number; step: number }; // sostituisce la porzione standard
+  allergens?: AllergenId[];   // assente = non indicati; [] = nessuno dei 14
+  allergensToCheck?: boolean; // la ricetta varia: leggere l'etichetta
+  sourceDate?: LocalDate;
+  status?: "verified" | "indicative";
 }
 ```
+
+I tipi e le porzioni sono definiti in [`src/domain/food-kinds.ts`](../src/domain/food-kinds.ts). `kind: "none"` significa “non usare nel generatore”; un alimento personale senza `kind` non viene usato finché il professionista non lo sceglie. `verified` richiede fonte e data. `sourceDate` degli alimenti predefiniti è la data in cui è stato compilato il dataset, non una verifica.
 
 “Riso crudo” e “Riso cotto” vanno trattati come alimenti distinti, con ID distinti. La fonte del dataset v1 è dichiarata dimostrativa nel record. Il campo `source` permette di tracciare un’etichetta o una tabella con precisione.
 
@@ -229,7 +240,7 @@ interface StudioProfile {
 }
 ```
 
-Il database mantiene il nome `gelatonutriente-v1` ed è alla versione Dexie 2. La migrazione aggiunge lo store `studio` e marca come visibili i piani assegnati esistenti, senza eliminare record. L’archivio JSON mantiene `schemaVersion: 1`: i nuovi campi sono facoltativi per leggere i backup precedenti.
+Il database mantiene il nome `gelatonutriente-v1` ed è alla versione Dexie 3. La migrazione alla 2 aggiunge lo store `studio` e marca come visibili i piani assegnati esistenti. La migrazione alla 3 aggiunge agli alimenti predefiniti soltanto i campi descrittivi mancanti (`kind`, `serving`, `allergens`, `allergensToCheck`, `sourceDate`, `status`): nomi, valori nutrizionali, alimenti personali e piani restano identici. Lo stesso completamento avviene quando si ripristina un vecchio backup. Nessuna migrazione elimina record. L’archivio JSON mantiene `schemaVersion: 1`: i nuovi campi sono facoltativi per leggere i backup precedenti.
 
 `Backup` include `format: "gelatonutriente"`, `exportedAt`, array di pazienti, diete, alimenti, misurazioni, appuntamenti e liste spesa, più `studio?`. `parseBackup` valida con Zod, controlla ID e riferimenti, poi applica le regole del dominio. Solo dopo questa verifica `restoreBackup` sostituisce tutte le tabelle in una singola transazione. Le liste rese obsolete da revisioni successive restano ripristinabili e richiedono rigenerazione.
 

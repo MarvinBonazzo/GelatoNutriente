@@ -31,7 +31,7 @@ export function createPortion(food: Food, grams = 100): Portion {
 
 export function nutrientsForPortion(portion: Portion): Nutrients {
   const multiplier = portion.grams / 100
-  return Object.fromEntries(Object.entries(portion.foodSnapshot.per100g).map(([key, value]) => [key, value * multiplier])) as unknown as Nutrients
+  return Object.fromEntries(Object.entries(portion.foodSnapshot.per100g).filter(([, value]) => value !== undefined).map(([key, value]) => [key, value * multiplier])) as unknown as Nutrients
 }
 
 export function totalNutrients(portions: Portion[]): Nutrients {
@@ -39,6 +39,15 @@ export function totalNutrients(portions: Portion[]): Nutrients {
     const n = nutrientsForPortion(portion)
     return { kcal: sum.kcal + n.kcal, protein: sum.protein + n.protein, carbs: sum.carbs + n.carbs, fat: sum.fat + n.fat }
   }, emptyNutrients())
+}
+
+export const nutrientDetailKeys = ['fiber', 'sugars', 'saturatedFat', 'sodiumMg'] as const
+export type NutrientDetails = Record<typeof nutrientDetailKeys[number], { value: number; /** Portions whose food has no recorded value: the sum is then a partial figure. */ missing: number }>
+export function nutrientDetails(portions: Portion[]): NutrientDetails {
+  return Object.fromEntries(nutrientDetailKeys.map(key => [key, portions.reduce((sum, portion) => {
+    const value = portion.foodSnapshot.per100g[key]
+    return value === undefined ? { ...sum, missing: sum.missing + 1 } : { ...sum, value: sum.value + value * portion.grams / 100 }
+  }, { value: 0, missing: 0 })])) as NutrientDetails
 }
 
 export const mealNutrients = (meal: Meal) => totalNutrients(meal.portions)
@@ -90,8 +99,13 @@ export function validateDiet(diet: Diet) {
 }
 
 export function validateNutrients(n: Nutrients) {
-  if (['kcal', 'protein', 'carbs', 'fat'].some(key => !Number.isFinite(n[key as keyof Nutrients]) || n[key as keyof Nutrients] < 0)) throw new Error('I valori nutrizionali devono essere numeri non negativi.')
+  if ((['kcal', 'protein', 'carbs', 'fat'] as const).some(key => !Number.isFinite(n[key]) || n[key] < 0)) throw new Error('I valori nutrizionali devono essere numeri non negativi.')
   if (n.kcal > 1000 || n.protein + n.carbs + n.fat > 100.5) throw new Error('Controlla i valori nutrizionali per 100 g.')
+  if (nutrientDetailKeys.some(key => n[key] !== undefined && (!Number.isFinite(n[key]) || n[key]! < 0))) throw new Error('Fibre, zuccheri, saturi e sodio devono essere numeri non negativi oppure vuoti.')
+  if ((n.fiber ?? 0) > 100 || (n.sodiumMg ?? 0) > 40000) throw new Error('Controlla fibre e sodio per 100 g.')
+  // Labels round each figure independently, so half a gram of excess is accepted.
+  if ((n.sugars ?? 0) > n.carbs + .5) throw new Error('Gli zuccheri non possono superare i carboidrati.')
+  if ((n.saturatedFat ?? 0) > n.fat + .5) throw new Error('I grassi saturi non possono superare i grassi totali.')
 }
 
 export function isLocalDate(value: string) {

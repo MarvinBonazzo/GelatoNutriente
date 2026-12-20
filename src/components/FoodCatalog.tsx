@@ -1,16 +1,31 @@
 import { useState } from 'react'
-import { Plus, Search, Wheat } from 'lucide-react'
+import { Pencil, Plus, Search, Wheat } from 'lucide-react'
+import { allergenLabels, foodKinds } from '../domain/food-kinds'
 import type { Food } from '../domain/models'
 import { useAppStore } from '../store/app-store'
 import { categories, FoodForm } from './FoodForm'
 import { Modal } from './Modal'
 import { format } from './NutrientSummary'
 
+const formatDate = (date: string) => date.split('-').reverse().join('/')
+
+/** Origin and limits of the figures, so that an indicative value is never mistaken for a checked one. */
+function FoodOrigin({ food }: { food: Food }) {
+  const details = [food.per100g.fiber !== undefined && `fibre ${format(food.per100g.fiber, 1)} g`, food.per100g.sugars !== undefined && `zuccheri ${format(food.per100g.sugars, 1)} g`, food.per100g.saturatedFat !== undefined && `saturi ${format(food.per100g.saturatedFat, 1)} g`, food.per100g.sodiumMg !== undefined && `sodio ${format(food.per100g.sodiumMg)} mg`].filter(Boolean)
+  const allergens = !food.allergens ? 'Allergeni non indicati' : food.allergens.length ? `Contiene: ${food.allergens.map(item => allergenLabels[item].toLocaleLowerCase('it')).join(', ')}` : 'Nessuno dei 14 allergeni tra gli ingredienti'
+  return <>
+    {!!details.length && <small>{details.join(' · ')}</small>}
+    <small>{food.kind ? foodKinds[food.kind].label : 'Uso nel generatore da scegliere'} · {allergens}{food.allergensToCheck && ' · leggere l’etichetta'}</small>
+    <small><span className={`data-status ${food.status === 'verified' ? 'verified' : ''}`}>{food.status === 'verified' ? 'Verificato' : 'Indicativo'}</span>{food.sourceDate ? ` ${formatDate(food.sourceDate)}` : ' data non indicata'} · {food.source || 'fonte non indicata'}</small>
+  </>
+}
+
 export function FoodCatalog({ onAdd, mealName, full = false }: { onAdd?: (food: Food) => void; mealName?: string; full?: boolean }) {
   const foods = useAppStore(s => s.foods)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
   const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<Food>()
   const normalized = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('it')
   const results = foods.filter(food => (!category || food.category === category) && normalized(food.name).includes(normalized(search.trim())))
   return <section className={`catalog panel ${full ? 'catalog-full' : ''}`} id="food-catalog" aria-label="Catalogo alimenti">
@@ -20,11 +35,13 @@ export function FoodCatalog({ onAdd, mealName, full = false }: { onAdd?: (food: 
     <div className="catalog-label"><span>{results.length} ALIMENTI</span><span>PER 100 G</span></div>
     <div className="food-results">{results.map(food => <div key={food.id} className="food-item">
       {full && <span className="food-icon"><Wheat size={19} /></span>}
-      <div className="food-description"><strong>{food.name}{food.isCustom && <span className="custom-dot" title="Alimento personale" />}</strong><span>{food.preparation}</span>{full && <small>P {format(food.per100g.protein, 1)} g · C {format(food.per100g.carbs, 1)} g · G {format(food.per100g.fat, 1)} g</small>}</div>
+      <div className="food-description"><strong>{food.name}{food.isCustom && <span className="custom-dot" title="Alimento personale" />}</strong><span>{food.preparation}</span>{full && <small>P {format(food.per100g.protein, 1)} g · C {format(food.per100g.carbs, 1)} g · G {format(food.per100g.fat, 1)} g</small>}{full && <FoodOrigin food={food} />}</div>
       <span className="food-energy">{format(food.per100g.kcal)}<small>kcal</small></span>
+      {full && <button className="icon-button muted" onClick={() => setEditing(food)} aria-label={`Modifica ${food.name}`}><Pencil size={16} /></button>}
       {onAdd && <button className="food-add" disabled={!mealName} onClick={() => onAdd(food)} aria-label={`Aggiungi ${food.name} a ${mealName ?? 'un pasto'}`}><Plus size={17} /></button>}
     </div>)}{!results.length && <p className="empty-panel">Nessun alimento trovato. Puoi aggiungerlo con il pulsante +.</p>}</div>
     <p className="catalog-note">Il catalogo iniziale contiene valori indicativi. Per un piano reale, verifica i dati con etichette o tabelle validate.</p>
     {creating && <Modal title="Nuovo alimento" onClose={() => setCreating(false)}><FoodForm onSaved={() => setCreating(false)} onCancel={() => setCreating(false)} /></Modal>}
+    {editing && <Modal title="Modifica alimento" onClose={() => setEditing(undefined)}><FoodForm food={editing} onSaved={() => setEditing(undefined)} onCancel={() => setEditing(undefined)} /></Modal>}
   </section>
 }

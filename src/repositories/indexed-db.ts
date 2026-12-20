@@ -1,11 +1,11 @@
 import { validatePatientAnthropometry } from '../domain/anthropometry'
 import Dexie, { type Table } from 'dexie'
-import seedFoods from '../data/foods.json'
-import { extraFoods } from '../data/extra-foods'
+import { completeFromCatalog, defaultFoods } from '../data/catalog'
 import { now, validateDiet, validateNutrients } from '../domain/diet'
 import { generateShoppingList } from '../domain/shopping'
 import { validateMeasurement } from '../domain/clinical'
 import { validateAppointment } from '../domain/calendar'
+import { validateFoodDetails } from '../domain/food-kinds'
 import type { Appointment, Backup, Diet, Entity, Food, Measurement, Patient, ShoppingList, StudioProfile } from '../domain/models'
 import { cloneImportedPlan, parseBackup, patientSchema, studioSchema } from '../domain/transfer'
 import type { Repositories, Repository } from './contracts'
@@ -36,6 +36,10 @@ export class LocalDatabase extends Dexie {
         if (diet.status === 'assigned') { diet.patientVisible = true; diet.assignedAt = diet.updatedAt }
       })
     })
+    // Adds use, allergens, source date and status to the built-in foods. No table, value or personal food changes.
+    this.version(3).stores({}).upgrade(async transaction => {
+      await transaction.table('foods').toCollection().modify((food, row) => { row.value = completeFromCatalog(food) })
+    })
   }
 }
 
@@ -59,6 +63,7 @@ export function createIndexedDbRepositories(db = new LocalDatabase()): Repositor
     diets: { ...tableRepository(db.diets), save: diet => repositories.saveDiet(diet) },
     foods: tableRepository(db.foods, food => {
       if (!food.name.trim() || !food.preparation.trim()) throw new Error('Inserisci nome e stato dell’alimento.')
+      validateFoodDetails(food)
       validateNutrients(food.per100g)
     }),
     measurements: tableRepository(db.measurements, async m => { validateMeasurement(m); if (!await db.patients.get(m.patientId)) throw new Error('Paziente non trovato.') }),
@@ -67,9 +72,8 @@ export function createIndexedDbRepositories(db = new LocalDatabase()): Repositor
     async initialize() {
       await db.transaction('rw', db.foods, db.meta, async () => {
         if (!(await db.meta.get('seed-foods-v2'))) {
-          const defaults = [...seedFoods as Food[], ...extraFoods]
           const existingIds = new Set(await db.foods.toCollection().primaryKeys())
-          const missing = defaults.filter(food => !existingIds.has(food.id))
+          const missing = defaultFoods.filter(food => !existingIds.has(food.id))
           if (missing.length) await db.foods.bulkAdd(missing)
           await db.meta.put({ key: 'seed-foods-v1', value: 1 })
           await db.meta.put({ key: 'seed-foods-v2', value: 2 })
@@ -155,7 +159,7 @@ export function createIndexedDbRepositories(db = new LocalDatabase()): Repositor
       const backup = parseBackup(input)
       await db.transaction('rw', [db.patients, db.diets, db.foods, db.measurements, db.appointments, db.shoppingLists, db.studio, db.meta], async () => {
         for (const table of [db.patients, db.diets, db.foods, db.measurements, db.appointments, db.shoppingLists, db.studio]) await table.clear()
-        await db.patients.bulkPut(backup.patients); await db.diets.bulkPut(backup.diets); await db.foods.bulkPut(backup.foods)
+        await db.patients.bulkPut(backup.patients); await db.diets.bulkPut(backup.diets); await db.foods.bulkPut(backup.foods.map(completeFromCatalog))
         await db.measurements.bulkPut(backup.measurements); await db.appointments.bulkPut(backup.appointments); await db.shoppingLists.bulkPut(backup.shoppingLists)
         if (backup.studio) await db.studio.put(backup.studio)
         await db.meta.put({ key: 'seed-foods-v1', value: 1 })

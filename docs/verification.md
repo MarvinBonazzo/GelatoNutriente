@@ -63,3 +63,11 @@ Le modifiche sono disponibili nella cartella locale. Nessun commit, push o deplo
 - Rimisurate 20 settimane di prova: 16 generate e 4 rifiutate con un errore esplicito, come prima; alimenti e grammi identici. Nelle 16 generate sono segnalati 14 menu su 119, in 4 settimane; prima nessuno.
 - Provato nel browser con due pazienti sintetici: anteprima con paziente, anteprima senza paziente, generazione riuscita e generazione con avvisi. Nessun errore in console.
 - Limite: gli avvisi compaiono al termine della generazione e non si aggiornano con le modifiche successive; l’editor continua a mostrare lo scarto del giorno aperto.
+
+## Fase 2, intervento 2: catalogo (20 dicembre 2026)
+
+- `npm run check` passato: 118 test in 10 file (prima 107 in 7). Bundle principale 636 kB (prima 617 kB), da ridurre nell’intervento dedicato.
+- Classificati tutti i 249 alimenti per tipo, allergeni, data e stato: 0 prima, 249 dopo. Nessun valore nutrizionale modificato. Tutti restano “indicativi”.
+- Provata la migrazione da un database v2 con un alimento predefinito modificato, uno personale, un piano e un paziente: nessuna perdita. Provati backup vecchi e nuovi.
+- Provati nel browser inserimento, rifiuto di “verificato” senza data, modifica e visualizzazione nel catalogo.
+- La classificazione per tipo e allergeni è redazionale: va controllata dal professionista, soprattutto per i prodotti confezionati.

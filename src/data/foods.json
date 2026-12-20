@@ -13,7 +13,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "grain",
+    "allergens": [
+      "gluten"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-002",
@@ -29,7 +35,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "grain",
+    "allergens": [
+      "gluten"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-003",
@@ -45,7 +57,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "grain",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-004",
@@ -61,7 +77,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "grain",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-005",
@@ -77,7 +97,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "grain",
+    "allergens": [
+      "gluten"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-006",
@@ -93,7 +119,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "grain",
+    "allergens": [
+      "gluten"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-007",
@@ -109,7 +141,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "grain",
+    "allergens": [
+      "gluten"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-008",
@@ -125,7 +163,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "grain",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-009",
@@ -141,7 +183,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "breakfast-cereal",
+    "allergens": [
+      "gluten"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-010",
@@ -157,7 +205,14 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "bread",
+    "allergens": [
+      "gluten"
+    ],
+    "allergensToCheck": true,
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-011",
@@ -173,7 +228,14 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "bread",
+    "allergens": [
+      "gluten"
+    ],
+    "allergensToCheck": true,
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-012",
@@ -189,7 +251,14 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "breakfast-cereal",
+    "allergens": [
+      "gluten"
+    ],
+    "allergensToCheck": true,
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-013",
@@ -205,7 +274,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "grain",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-014",
@@ -221,7 +294,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "white-meat",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-015",
@@ -237,7 +314,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "white-meat",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-016",
@@ -253,7 +334,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "red-meat",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-017",
@@ -269,7 +354,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "red-meat",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-018",
@@ -285,7 +374,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "eggs",
+    "allergens": [
+      "eggs"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-019",
@@ -301,7 +396,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "none",
+    "allergens": [
+      "eggs"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-020",
@@ -317,7 +418,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fish",
+    "allergens": [
+      "fish"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-021",
@@ -333,7 +440,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fish",
+    "allergens": [
+      "fish"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-022",
@@ -349,7 +462,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fish",
+    "allergens": [
+      "fish"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-023",
@@ -365,7 +484,14 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "preserved-fish",
+    "allergens": [
+      "fish"
+    ],
+    "allergensToCheck": true,
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-024",
@@ -381,7 +507,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fish",
+    "allergens": [
+      "crustaceans"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-025",
@@ -397,7 +529,12 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "processed-meat",
+    "allergens": [],
+    "allergensToCheck": true,
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-026",
@@ -413,7 +550,14 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "soy-protein",
+    "allergens": [
+      "soy"
+    ],
+    "allergensToCheck": true,
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-027",
@@ -429,7 +573,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "milk",
+    "allergens": [
+      "milk"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-028",
@@ -445,7 +595,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "yogurt",
+    "allergens": [
+      "milk"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-029",
@@ -461,7 +617,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "yogurt",
+    "allergens": [
+      "milk"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-030",
@@ -477,7 +639,19 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fresh-cheese",
+    "serving": {
+      "typical": 150,
+      "min": 75,
+      "max": 250,
+      "step": 5
+    },
+    "allergens": [
+      "milk"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-031",
@@ -493,7 +667,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fresh-cheese",
+    "allergens": [
+      "milk"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-032",
@@ -509,7 +689,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "aged-cheese",
+    "allergens": [
+      "milk"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-033",
@@ -525,7 +711,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fresh-cheese",
+    "allergens": [
+      "milk"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-034",
@@ -541,7 +733,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "cooked-legumes",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-035",
@@ -557,7 +753,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "cooked-legumes",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-036",
@@ -573,7 +773,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "cooked-legumes",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-037",
@@ -589,7 +793,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "cooked-legumes",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-038",
@@ -605,7 +813,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "cooked-legumes",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-039",
@@ -621,7 +833,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "dry-legumes",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-040",
@@ -637,7 +853,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-041",
@@ -653,7 +873,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-042",
@@ -669,7 +893,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-043",
@@ -685,7 +913,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-044",
@@ -701,7 +933,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-045",
@@ -717,7 +953,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "leafy-salad",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-046",
@@ -733,7 +973,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-047",
@@ -749,7 +993,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-048",
@@ -765,7 +1013,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-049",
@@ -781,7 +1033,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-050",
@@ -797,7 +1053,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "tuber",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-051",
@@ -813,7 +1073,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "none",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-052",
@@ -829,7 +1093,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "vegetable",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-053",
@@ -845,7 +1113,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fruit",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-054",
@@ -861,7 +1133,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fruit",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-055",
@@ -877,7 +1153,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fruit",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-056",
@@ -893,7 +1173,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fruit",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-057",
@@ -909,7 +1193,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fruit",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-058",
@@ -925,7 +1213,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fruit",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-059",
@@ -941,7 +1233,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fruit",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-060",
@@ -957,7 +1253,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fruit",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-061",
@@ -973,7 +1273,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "fruit",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-062",
@@ -989,7 +1293,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "oil",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-063",
@@ -1005,7 +1313,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "nuts",
+    "allergens": [
+      "nuts"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-064",
@@ -1021,7 +1335,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "nuts",
+    "allergens": [
+      "nuts"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-065",
@@ -1037,7 +1357,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "nuts",
+    "allergens": [
+      "nuts"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-066",
@@ -1053,7 +1379,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "nuts",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-067",
@@ -1069,7 +1399,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "none",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-068",
@@ -1085,7 +1419,13 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "none",
+    "allergens": [
+      "milk"
+    ],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-069",
@@ -1101,7 +1441,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "none",
+    "allergens": [],
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-070",
@@ -1117,7 +1461,12 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "none",
+    "allergens": [],
+    "allergensToCheck": true,
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-071",
@@ -1133,7 +1482,12 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "none",
+    "allergens": [],
+    "allergensToCheck": true,
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   },
   {
     "id": "food-072",
@@ -1149,6 +1503,11 @@
     "source": "Dataset dimostrativo GelatoNutriente v1: valori indicativi, non certificati.",
     "isCustom": false,
     "createdAt": "2026-09-08T00:00:00.000Z",
-    "updatedAt": "2026-09-08T00:00:00.000Z"
+    "updatedAt": "2026-09-08T00:00:00.000Z",
+    "kind": "none",
+    "allergens": [],
+    "allergensToCheck": true,
+    "sourceDate": "2026-09-08",
+    "status": "indicative"
   }
 ]
