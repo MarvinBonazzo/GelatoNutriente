@@ -61,6 +61,8 @@ Il calcolo segue una sequenza esplicita: metodo energetico → mantenimento/TDEE
 
 Il compilatore settimanale converte le percentuali in grammi con 4 kcal/g per carboidrati e proteine e 9 kcal/g per i grassi. Un’ottimizzazione deterministica modifica congiuntamente le porzioni entro limiti operativi per avvicinare energia, macro e distribuzione fra i cinque pasti. Le preferenze e le esclusioni identificate nel catalogo sono vincoli automatici; allergie, patologie, farmaci e testo libero restano informazioni da revisionare e non vengono interpretati come regole cliniche.
 
+Dopo la generazione, `findTargetDeviations` in [`src/domain/plan-check.ts`](../src/domain/plan-check.ts) confronta ogni variante con l’obiettivo e segnala gli scarti oltre ±5% delle kcal o ±5 punti percentuali per macro. La soglia è una scelta operativa del progetto del 20 dicembre 2026, non deriva da una linea guida. Gli avvisi sono calcolati e non vengono salvati: lo schema dei dati non cambia.
+
 ## Dieta, giorno, variante, pasto e porzione
 
 ```ts

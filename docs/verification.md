@@ -54,3 +54,12 @@ Le modifiche sono disponibili nella cartella locale. Nessun commit, push o deplo
 - 16 nuovi casi coprono BMI e soglie esatte senza arrotondamenti anticipati, selezione dell’ultimo peso, variazioni in kg e percentuale, persistenza della prima visita, altezza storica, esclusione di misure estranee, visite senza peso, rapporti vita/altezza e sospensione dei riferimenti nei contesti non applicabili.
 - Verificata conservazione di prima visita e altezza della misura alla riapertura e al ripristino del backup, con rifiuto di dati iniziali invalidi.
 - Avvio senza hash o con hash radice normalizzato a `#/piani` nel bootstrap; le altre route esplicite vengono preservate. Le interazioni dei nuovi form nel browser non sono state collaudate in questa sessione.
+
+## Fase 2, intervento 1: anteprima e avvisi del generatore (20 dicembre 2026)
+
+- `npm run check` passato: 107 test in 7 file (97 in 6 file prima dell’intervento). Bundle principale 617 kB (prima 614 kB).
+- Corretto il paziente usato da “Anteprima paziente”: prima venivano mostrati gli obiettivi del paziente selezionato altrove o del primo dell’elenco, ora soltanto quelli del paziente del piano.
+- Aggiunto il controllo di ogni giorno e variante dopo la generazione. I nuovi test usano il catalogo completo di 249 alimenti.
+- Rimisurate 20 settimane di prova: 16 generate e 4 rifiutate con un errore esplicito, come prima; alimenti e grammi identici. Nelle 16 generate sono segnalati 14 menu su 119, in 4 settimane; prima nessuno.
+- Provato nel browser con due pazienti sintetici: anteprima con paziente, anteprima senza paziente, generazione riuscita e generazione con avvisi. Nessun errore in console.
+- Limite: gli avvisi compaiono al termine della generazione e non si aggiornano con le modifiche successive; l’editor continua a mostrare lo scarto del giorno aperto.

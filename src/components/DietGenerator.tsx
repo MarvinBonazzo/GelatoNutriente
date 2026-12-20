@@ -4,9 +4,11 @@ import { useAppStore } from '../store/app-store'
 import { generateDietDraft } from '../domain/generator'
 import { resolveEnergyTarget } from '../domain/clinical'
 import { defaultMacroTargets, macroGramTargets, macroProfileIsModified, macroProfiles, type MacroProfileId, type MacroTargets } from '../domain/macros'
-import { macroEnergyPercentages, variantNutrients } from '../domain/diet'
+import { macroEnergyPercentages } from '../domain/diet'
+import { averageMenuNutrients, findTargetDeviations, type TargetDeviation } from '../domain/plan-check'
 import { format } from './NutrientSummary'
 import { Modal } from './Modal'
+import { TargetReport } from './TargetReport'
 
 export function DietGenerator() {
   const { draft, foods, patients, measurements, setDraft, notify } = useAppStore()
@@ -15,6 +17,7 @@ export function DietGenerator() {
   const [mode, setMode] = useState<'fixed' | 'multiple'>('fixed')
   const [reviewed, setReviewed] = useState(false)
   const [error, setError] = useState('')
+  const [report, setReport] = useState<{ deviations: TargetDeviation[]; menuCount: number } | null>(null)
   const [macroProfile, setMacroProfile] = useState<MacroProfileId>('general')
   const [macros, setMacros] = useState<MacroTargets>({ ...defaultMacroTargets })
   const patient = patients.find(item => item.id === draft.patientId)
@@ -54,7 +57,7 @@ export function DietGenerator() {
     setMacros(savedMacros ? { ...savedMacros } : { ...defaultMacroTargets })
     setMacroProfile(patient?.energyProfile?.macroProfile ?? (savedMacros ? 'custom' : 'general'))
     setKcal(suggestedKcal ? String(Math.round(suggestedKcal)) : '')
-    setReviewed(false); setError(''); setOpen(true)
+    setReviewed(false); setError(''); setReport(null); setOpen(true)
   }
 
   function chooseProfile(value: MacroProfileId) {
@@ -66,17 +69,24 @@ export function DietGenerator() {
 
   return <>
     <button className="button secondary" onClick={openGenerator}><Sparkles size={17} />Compila settimana</button>
-    {open && <Modal title="Compila la settimana dal profilo paziente" onClose={() => setOpen(false)}><form className="form-stack" onSubmit={event => {
+    {open && report && <Modal title="Bozza creata, con giorni da controllare" onClose={() => setOpen(false)}><TargetReport {...report} onClose={() => setOpen(false)} /></Modal>}
+    {open && !report && <Modal title="Compila la settimana dal profilo paziente" onClose={() => setOpen(false)}><form className="form-stack" onSubmit={event => {
       event.preventDefault(); setError('')
       if (!patient) return setError('Seleziona prima un paziente nel piano: serve per applicare kcal, macro, preferenze ed esclusioni.')
       if (!reviewed) return
       if (draft.days.some(day => day.variants.some(variant => variant.meals.some(meal => meal.portions.length))) && !window.confirm('Sostituire tutti i pasti e le varianti della settimana aperta?')) return
       try {
         const generated = generateDietDraft(draft, foods, patient, Number(kcal), mode, macros)
-        const nutrients = variantNutrients(generated.days[0].variants[0])
+        const deviations = findTargetDeviations(generated, Number(kcal), macros)
+        setDraft(generated, true)
+        if (deviations.length) {
+          notify(undefined) // A previous success message would contradict the report.
+          return setReport({ deviations, menuCount: generated.days.reduce((sum, day) => sum + day.variants.length, 0) })
+        }
+        const nutrients = averageMenuNutrients(generated)
         const percentages = macroEnergyPercentages(nutrients)
-        setDraft(generated, true); setOpen(false)
-        notify(`Bozza personalizzata creata: ${format(nutrients.kcal)} kcal · ${format(percentages.carbs)}% carbo · ${format(percentages.protein)}% proteine · ${format(percentages.fat)}% grassi. Da revisionare.`)
+        setOpen(false)
+        notify(`Bozza personalizzata creata: tutti i giorni sono vicini all’obiettivo. In media ${format(nutrients.kcal)} kcal · ${format(percentages.carbs)}% carbo · ${format(percentages.protein)}% proteine · ${format(percentages.fat)}% grassi. Da revisionare.`)
       } catch (caught) { setError(caught instanceof Error ? caught.message : 'Generazione non riuscita.') }
     }}>
       <p>Seleziona il paziente nel piano e apri questo strumento: kcal, percentuali macro e scelte strutturate vengono caricate automaticamente. Il risultato è sempre una bozza non assegnata.</p>

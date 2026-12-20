@@ -198,6 +198,9 @@ main { padding: 36px 40px 0; max-width: 1500px; margin: 0 auto; min-height: calc
 .generator-review summary { cursor: pointer; font-weight: 600; color: #48624f; }
 .generator-review ul { margin: 12px 0 0 18px; display: grid; gap: 8px; }
 .generator-review li, .generator-review p { color: var(--muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.target-report p { font-size: 14px; line-height: 1.65; }
+.target-report ul { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0; }
+.target-report li { display: grid; gap: 3px; padding: 11px 14px; border-left: 3px solid #b98a3c; border-radius: 7px; background: #faf5e9; color: #6b5128; font-size: 14px; line-height: 1.5; }
 .question-number { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 7px; border-radius: 50%; background: #e7efe5; color: #537752; font-size: 12px; }
 .day-card { display: grid; gap: 15px; }
 .meal-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; transition: border-color .15s; }.meal-card.selected { border-color: #96b4a0; }
