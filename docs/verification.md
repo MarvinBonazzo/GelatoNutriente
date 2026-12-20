@@ -170,3 +170,9 @@ Misura su un piano di 7 giorni con 2 varianti, 249 alimenti in catalogo e 100 mo
 
 - `contrast.test.ts` blocca l’introduzione di colori di testo poco leggibili. Nessun pulsante, campo o collegamento è risultato senza nome per i lettori di schermo.
 - Limiti: la misura è uno strumento scritto per questo progetto, non una certificazione di accessibilità. Non provati un lettore di schermo reale, i PDF e i colori del grafico.
+
+## Ordine dei risultati di ricerca (20 dicembre 2026)
+
+- Difetto trovato provando il sito pubblicato: con “pollo” l’`Invio` aggiungeva “Cipollotto”, primo in ordine alfabetico perché contiene le stesse lettere.
+- Ora vengono prima i nomi che cominciano con il testo scritto, poi quelli in cui ogni parola scritta comincia una parola del nome, infine gli altri. A parità resta l’ordine alfabetico e nessun risultato viene tolto.
+- L’ordine vale anche per la scelta degli alimenti preferiti ed esclusi. `npm run check` passato: 211 test in 23 file.

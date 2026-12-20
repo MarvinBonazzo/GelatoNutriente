@@ -4,10 +4,19 @@ import type { AllergenId, Food, FoodCategory, FoodGroup, ID } from './models'
 export const foodCategories: FoodCategory[] = ['Cereali', 'Proteine', 'Latticini', 'Legumi', 'Verdura', 'Frutta', 'Grassi e frutta secca', 'Altro']
 
 const normalized = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('it')
-/** Every word must appear in the name, in any order; accents and capitals do not matter. */
+/** 0: the name starts with the text; 1: every word starts a word of the name; 2: some word is only inside another one ("pollo" in "Cipollotto"). */
+function relevance(name: string, words: string[]) {
+  if (name.startsWith(words.join(' '))) return 0
+  const parts = name.split(/[^a-z0-9]+/)
+  return words.every(word => parts.some(part => part.startsWith(word))) ? 1 : 2
+}
+/** Every word must appear in the name, in any order; accents and capitals do not matter. The closest names come first, otherwise the given order is kept. */
 export function searchFoods(foods: Food[], query: string, category: FoodCategory | '' = '') {
   const words = normalized(query).split(/\s+/).filter(Boolean)
-  return foods.filter(food => (!category || food.category === category) && (!words.length || (name => words.every(word => name.includes(word)))(normalized(food.name))))
+  const inCategory = foods.filter(food => !category || food.category === category)
+  if (!words.length) return inCategory
+  return inCategory.map(food => ({ food, name: normalized(food.name) })).filter(({ name }) => words.every(word => name.includes(word)))
+    .map(({ food, name }) => ({ food, rank: relevance(name, words) })).sort((a, b) => a.rank - b.rank).map(({ food }) => food)
 }
 
 export const changeChoice = (ids: ID[], id: ID, chosen: boolean) => chosen ? ids.includes(id) ? ids : [...ids, id] : ids.filter(item => item !== id)
