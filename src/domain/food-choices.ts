@@ -1,6 +1,8 @@
 import { allergenLabels, foodKinds } from './food-kinds'
 import type { AllergenId, Food, FoodCategory, FoodGroup, ID } from './models'
 
+export const foodCategories: FoodCategory[] = ['Cereali', 'Proteine', 'Latticini', 'Legumi', 'Verdura', 'Frutta', 'Grassi e frutta secca', 'Altro']
+
 const normalized = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('it')
 /** Every word must appear in the name, in any order; accents and capitals do not matter. */
 export function searchFoods(foods: Food[], query: string, category: FoodCategory | '' = '') {

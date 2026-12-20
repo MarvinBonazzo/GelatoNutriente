@@ -106,3 +106,19 @@ Le modifiche sono disponibili nella cartella locale. Nessun commit, push o deplo
 - Nuova esclusione in blocco per i 14 allergeni, carne e pesce. È sempre una scelta esplicita del professionista: il testo su allergie e patologie non viene letto. Con “latte”, per esempio, 27 alimenti vengono proposti e 51 sono segnalati come “da controllare sull’etichetta”.
 - Provati nel browser: ricerca, aggiunta, esclusione in blocco e apertura di una spiegazione sopra la scheda del paziente senza perdere i dati.
 - Limite: un alimento aggiunto al catalogo dopo un’esclusione in blocco non viene escluso da solo; l’app lo ricorda nel modulo.
+
+## Fase 2, intervento 6: avvio più leggero (20 dicembre 2026)
+
+- `npm run check` passato: 175 test in 15 file. Da ora comprende `npm run check:bundle`, che fallisce se il JavaScript iniziale supera 400 kB o se tornano file mai usati.
+
+| JavaScript minificato | Prima | Dopo |
+|---|---|---|
+| Iniziale | 663 kB | 379 kB |
+| Iniziale più la pagina dei piani | 663 kB | 429 kB |
+| File pubblicati ma mai usati (html2canvas, canvg, DOMPurify) | 378 kB | 0 |
+
+- Si caricano al primo uso: generatore, PDF, grafici, moduli, controllo dei file. Il catalogo iniziale (43 kB) si scarica solo al primo avvio, negli aggiornamenti dell’archivio e nei ripristini.
+- Circa 315 kB dei 379 sono React, Dexie e il router: scendere molto sotto richiederebbe di sostituirli.
+- Dopo 2,5 secondi le altre pagine vengono scaricate in sottofondo. PDF, grafici e generatore richiedono invece la connessione al primo uso. Se una parte non si carica compare un messaggio e il piano aperto resta in memoria.
+- Provata in un browser reale la migrazione di un archivio creato nel formato della versione 0.7 (Dexie 2 → 4): alimento modificato, alimento personale e paziente conservati.
+- Non provato: il comportamento con la connessione assente.

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Download, FileText, Share2 } from 'lucide-react'
 import type { Diet } from '../domain/models'
 import { useAppStore } from '../store/app-store'
-import { encryptTransfer, sharedPlan } from '../domain/transfer'
+import { loadPart } from '../load-part'
 import { downloadFile } from '../app/download'
 import { Modal } from './Modal'
 
@@ -15,9 +15,12 @@ export function DietActions({ diet }: { diet: Diet }) {
     setBusy(true); setError('')
     try {
       if (mode === 'pdf') {
-        const { buildDietPdf } = await import('../domain/pdf')
+        const { buildDietPdf } = await loadPart(() => import('../domain/pdf'))
         buildDietPdf(diet, patients.find(p => p.id === diet.patientId)?.name ?? '', studio, layout).save('GelatoNutriente-dieta.pdf')
-      } else downloadFile(await encryptTransfer(sharedPlan(diet), password), 'GelatoNutriente-dieta.gndiet')
+      } else {
+        const { encryptTransfer, sharedPlan } = await loadPart(() => import('../domain/transfer'))
+        downloadFile(await encryptTransfer(sharedPlan(diet), password), 'GelatoNutriente-dieta.gndiet')
+      }
       setMode(null); setPassword('')
     } catch (e) { setError(e instanceof Error ? e.message : 'Esportazione non riuscita.') } finally { setBusy(false) }
   }

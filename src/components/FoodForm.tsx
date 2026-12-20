@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { id, now, nutrientDetailKeys, today } from '../domain/diet'
+import { foodCategories } from '../domain/food-choices'
 import { allergenLabels, allergenSource, foodKinds, servingSource } from '../domain/food-kinds'
 import type { AllergenId, Food, FoodCategory, FoodKind, FoodServing, Nutrients } from '../domain/models'
 import { useAppStore } from '../store/app-store'
 
-export const categories: FoodCategory[] = ['Cereali', 'Proteine', 'Latticini', 'Legumi', 'Verdura', 'Frutta', 'Grassi e frutta secca', 'Altro']
 const macroFields = [['kcal', 'Energia (kcal)'], ['protein', 'Proteine (g)'], ['carbs', 'Carboidrati (g)'], ['fat', 'Grassi (g)']] as const
 const detailFields = { fiber: 'Fibre (g)', sugars: 'Zuccheri totali (g)', saturatedFat: 'Grassi saturi (g)', sodiumMg: 'Sodio (mg)' }
 const servingFields = [['typical', 'Abituale (g)'], ['min', 'Minima (g)'], ['max', 'Massima (g)'], ['step', 'A passi di (g)']] as const
@@ -44,7 +44,7 @@ export function FoodForm({ food, onSaved, onCancel }: { food?: Food; onSaved: ()
   }
   return <form className="form-stack" onSubmit={submit}>
     <label>Nome alimento<input autoFocus name="name" required maxLength={120} defaultValue={food?.name} placeholder="Es. Yogurt bianco" /></label>
-    <div className="form-grid"><label>Categoria<select name="category" defaultValue={food?.category}>{categories.map(c => <option key={c}>{c}</option>)}</select></label><label>Stato / preparazione<input name="preparation" required maxLength={150} defaultValue={food?.preparation} placeholder="Es. crudo, senza buccia" /></label></div>
+    <div className="form-grid"><label>Categoria<select name="category" defaultValue={food?.category}>{foodCategories.map(c => <option key={c}>{c}</option>)}</select></label><label>Stato / preparazione<input name="preparation" required maxLength={150} defaultValue={food?.preparation} placeholder="Es. crudo, senza buccia" /></label></div>
     <fieldset><legend>Valori per 100 g</legend><div className="form-grid">{macroFields.map(([key, label]) => <label key={key}>{label}<input name={key} type="number" required min="0" max={key === 'kcal' ? 1000 : 100} step="any" defaultValue={food?.per100g[key]} placeholder="0" /></label>)}</div></fieldset>
     <fieldset><legend>Altri valori per 100 g, se li conosci</legend><div className="form-grid">{nutrientDetailKeys.map(key => <label key={key}>{detailFields[key]}<input name={key} type="number" min="0" max={key === 'sodiumMg' ? 40000 : 100} step="any" defaultValue={food?.per100g[key]} placeholder="Non noto" /></label>)}</div><p className="field-hint">Lascia vuoto ciò che non conosci: un campo vuoto viene mostrato come “non noto”, mai come zero.</p></fieldset>
     <fieldset><legend>Uso nel generatore</legend><label>Che cos’è questo alimento?<select required value={kind} onChange={event => setKind(event.target.value as FoodKind)}><option value="" disabled>Scegli…</option>{Object.entries(foodKinds).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}</select></label>

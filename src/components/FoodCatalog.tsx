@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Pencil, Plus, Search, Wheat } from 'lucide-react'
-import { searchFoods } from '../domain/food-choices'
+import { foodCategories, searchFoods } from '../domain/food-choices'
 import { allergenLabels, foodKinds } from '../domain/food-kinds'
 import type { Food, FoodCategory } from '../domain/models'
 import { useAppStore } from '../store/app-store'
-import { categories, FoodForm } from './FoodForm'
+import { LoadBoundary } from './LoadBoundary'
 import { Modal } from './Modal'
 import { format } from '../domain/format'
 
+const FoodForm = lazy(() => import('./FoodForm').then(module => ({ default: module.FoodForm })))
 const formatDate = (date: string) => date.split('-').reverse().join('/')
 
 /** Origin and limits of the figures, so that an indicative value is never mistaken for a checked one. */
@@ -31,7 +32,7 @@ export function FoodCatalog({ onAdd, mealName, full = false }: { onAdd?: (food: 
   return <section className={`catalog panel ${full ? 'catalog-full' : ''}`} id="food-catalog" aria-label="Catalogo alimenti">
     <div className="catalog-title"><div><h2>Alimenti</h2><p>{full ? `${foods.length} alimenti nel tuo catalogo` : mealName ? `Aggiungi a: ${mealName}` : 'Seleziona un pasto per aggiungere'}</p></div><button className="icon-button" aria-label="Crea nuovo alimento" onClick={() => setCreating(true)}><Plus size={20} /></button></div>
     <label className="search-box"><Search size={18} /><input aria-label="Cerca un alimento" placeholder="Cerca un alimento…" value={search} onChange={e => setSearch(e.target.value)} /></label>
-    <select aria-label="Filtra per categoria" value={category} onChange={e => setCategory(e.target.value as FoodCategory | '')}><option value="">Tutte le categorie</option>{categories.map(category => <option key={category}>{category}</option>)}</select>
+    <select aria-label="Filtra per categoria" value={category} onChange={e => setCategory(e.target.value as FoodCategory | '')}><option value="">Tutte le categorie</option>{foodCategories.map(category => <option key={category}>{category}</option>)}</select>
     <div className="catalog-label"><span>{results.length} ALIMENTI</span><span>PER 100 G</span></div>
     <div className="food-results">{results.map(food => <div key={food.id} className="food-item">
       {full && <span className="food-icon"><Wheat size={19} /></span>}
@@ -41,7 +42,7 @@ export function FoodCatalog({ onAdd, mealName, full = false }: { onAdd?: (food: 
       {onAdd && <button className="food-add" disabled={!mealName} onClick={() => onAdd(food)} aria-label={`Aggiungi ${food.name} a ${mealName ?? 'un pasto'}`}><Plus size={17} /></button>}
     </div>)}{!results.length && <p className="empty-panel">Nessun alimento trovato. Puoi aggiungerlo con il pulsante +.</p>}</div>
     <p className="catalog-note">Il catalogo iniziale contiene valori indicativi. Per un piano reale, verifica i dati con etichette o tabelle validate.</p>
-    {creating && <Modal title="Nuovo alimento" onClose={() => setCreating(false)}><FoodForm onSaved={() => setCreating(false)} onCancel={() => setCreating(false)} /></Modal>}
-    {editing && <Modal title="Modifica alimento" onClose={() => setEditing(undefined)}><FoodForm food={editing} onSaved={() => setEditing(undefined)} onCancel={() => setEditing(undefined)} /></Modal>}
+    {creating && <Modal title="Nuovo alimento" onClose={() => setCreating(false)}><LoadBoundary inline><Suspense fallback={<p role="status">Caricamento…</p>}><FoodForm onSaved={() => setCreating(false)} onCancel={() => setCreating(false)} /></Suspense></LoadBoundary></Modal>}
+    {editing && <Modal title="Modifica alimento" onClose={() => setEditing(undefined)}><LoadBoundary inline><Suspense fallback={<p role="status">Caricamento…</p>}><FoodForm food={editing} onSaved={() => setEditing(undefined)} onCancel={() => setEditing(undefined)} /></Suspense></LoadBoundary></Modal>}
   </section>
 }

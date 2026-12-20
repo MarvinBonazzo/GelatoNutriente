@@ -1,14 +1,21 @@
 import { validatePatientAnthropometry } from '../domain/anthropometry'
-import Dexie, { type Table } from 'dexie'
-import { completeFromCatalog, defaultFoods } from '../data/catalog'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { now, validateDiet, validateNutrients } from '../domain/diet'
 import { generateShoppingList } from '../domain/shopping'
 import { validateMeasurement } from '../domain/clinical'
 import { validateAppointment } from '../domain/calendar'
 import { validateFoodDetails } from '../domain/food-kinds'
 import type { Appointment, Backup, Diet, Entity, Food, Measurement, Patient, ShoppingList, StudioProfile } from '../domain/models'
-import { cloneImportedPlan, parseBackup, patientSchema, studioSchema } from '../domain/transfer'
+import { loadPart } from '../load-part'
 import type { Repositories, Repository } from './contracts'
+
+/** Needed only on the first start, when the archive is upgraded and when a backup is restored. */
+const loadCatalog = () => loadPart(() => import('../data/catalog'))
+/** "waitFor" keeps the upgrade open while the catalog loads; if that fails the archive stays at its old version, untouched. */
+async function completeFoods(transaction: Transaction) {
+  const { completeFromCatalog } = await Dexie.waitFor(loadCatalog())
+  await transaction.table('foods').toCollection().modify((food, row) => { row.value = completeFromCatalog(food) })
+}
 
 export class LocalDatabase extends Dexie {
   patients!: Table<Patient, string>
@@ -37,15 +44,14 @@ export class LocalDatabase extends Dexie {
       })
     })
     // Adds use, allergens, source date and status to the built-in foods. No table, value or personal food changes.
-    this.version(3).stores({}).upgrade(async transaction => {
-      await transaction.table('foods').toCollection().modify((food, row) => { row.value = completeFromCatalog(food) })
-    })
+    this.version(3).stores({}).upgrade(completeFoods)
     // Same completion, for archives already in version 3 when "fallback" was introduced.
-    this.version(4).stores({}).upgrade(async transaction => {
-      await transaction.table('foods').toCollection().modify((food, row) => { row.value = completeFromCatalog(food) })
-    })
+    this.version(4).stores({}).upgrade(completeFoods)
   }
 }
+
+/** File and schema checks are loaded when first needed, always before a transaction starts. */
+const loadTransfer = () => loadPart(() => import('../domain/transfer'))
 
 function tableRepository<T extends Entity>(table: Table<T, string>, validate?: (entity: T) => void | Promise<void>): Repository<T> {
   return {
@@ -63,7 +69,7 @@ function tableRepository<T extends Entity>(table: Table<T, string>, validate?: (
 
 export function createIndexedDbRepositories(db = new LocalDatabase()): Repositories {
   const repositories: Repositories = {
-    patients: tableRepository(db.patients, patient => { patientSchema.parse(patient); validatePatientAnthropometry(patient); if (!patient.name.trim()) throw new Error('Inserisci il nome del paziente.') }),
+    patients: tableRepository(db.patients, async patient => { (await loadTransfer()).patientSchema.parse(patient); validatePatientAnthropometry(patient); if (!patient.name.trim()) throw new Error('Inserisci il nome del paziente.') }),
     diets: { ...tableRepository(db.diets), save: diet => repositories.saveDiet(diet) },
     foods: tableRepository(db.foods, food => {
       if (!food.name.trim() || !food.preparation.trim()) throw new Error('Inserisci nome e stato dell’alimento.')
@@ -74,6 +80,8 @@ export function createIndexedDbRepositories(db = new LocalDatabase()): Repositor
     appointments: tableRepository(db.appointments, async a => { validateAppointment(a); if (!await db.patients.get(a.patientId)) throw new Error('Paziente non trovato.') }),
     shoppingLists: { ...tableRepository(db.shoppingLists), save: list => repositories.saveShoppingList(list) },
     async initialize() {
+      if (await db.meta.get('seed-foods-v2')) return
+      const { defaultFoods } = await loadCatalog()
       await db.transaction('rw', db.foods, db.meta, async () => {
         if (!(await db.meta.get('seed-foods-v2'))) {
           const existingIds = new Set(await db.foods.toCollection().primaryKeys())
@@ -149,9 +157,10 @@ export function createIndexedDbRepositories(db = new LocalDatabase()): Repositor
       }))
     },
     async getStudio() { return await db.studio.get('studio') ?? { id: 'studio', name: 'Studio di nutrizione', professional: '', address: '', contact: '', footer: 'GelatoNutriente' } },
-    async saveStudio(profile) { await db.studio.put(studioSchema.parse(profile)) },
+    async saveStudio(profile) { const { studioSchema } = await loadTransfer(); await db.studio.put(studioSchema.parse(profile)) },
     async importDiet(input, patient) {
       validateDiet(input)
+      const { cloneImportedPlan } = await loadTransfer()
       const { diet, foods } = cloneImportedPlan(input)
       return db.transaction('rw', db.diets, db.patients, db.foods, async () => {
         if (patient && typeof patient !== 'string') { if (!patient.name.trim()) throw new Error('Inserisci il nome del profilo.'); await db.patients.put(patient) }
@@ -160,6 +169,7 @@ export function createIndexedDbRepositories(db = new LocalDatabase()): Repositor
       })
     },
     async restoreBackup(input) {
+      const [{ parseBackup }, { completeFromCatalog }] = await Promise.all([loadTransfer(), loadCatalog()])
       const backup = parseBackup(input)
       await db.transaction('rw', [db.patients, db.diets, db.foods, db.measurements, db.appointments, db.shoppingLists, db.studio, db.meta], async () => {
         for (const table of [db.patients, db.diets, db.foods, db.measurements, db.appointments, db.shoppingLists, db.studio]) await table.clear()

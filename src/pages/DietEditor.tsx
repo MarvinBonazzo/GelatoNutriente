@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { ArrowDown, Check, CheckCheck, Copy, Eye, FilePlus2, Plus, Save, Sparkles, Trash2, UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cloneVariant, createDiet, createPortion, id, sampleDiet, variantNutrients, weekdays } from '../domain/diet'
@@ -9,13 +9,15 @@ import { FoodCatalog } from '../components/FoodCatalog'
 import { NutrientSummary } from '../components/NutrientSummary'
 import { format } from '../domain/format'
 import { Modal } from '../components/Modal'
-import { PatientForm } from '../components/PatientForm'
+import { LoadBoundary } from '../components/LoadBoundary'
 import { DietActions } from '../components/DietActions'
 import { DietGenerator } from '../components/DietGenerator'
 import { estimateEnergyNeeds, resolveEnergyTarget } from '../domain/clinical'
 import { explainTarget } from '../domain/explain'
 import { personForWarnings, planWarnings } from '../domain/intake-warnings'
 import { IntakeWarnings } from '../components/IntakeWarnings'
+
+const PatientForm = lazy(() => import('../components/PatientForm').then(module => ({ default: module.PatientForm })))
 
 export function DietEditor() {
   const { draft, dirty, diets, patients, foods, measurements, editDraft, setDraft, saveDraft } = useAppStore()
@@ -98,7 +100,7 @@ export function DietEditor() {
     </div><aside className="editor-sidebar"><FoodCatalog onAdd={addFood} mealName={activeMeal?.name} /><div className="helper-note"><span className="helper-icon"><ArrowDown size={16} /></span><div><strong>Ogni porzione conta</strong><p>Aggiungi un alimento, poi modifica i grammi nel pasto. I totali si aggiornano subito.</p></div></div></aside></div>
     {error && <p className="error" role="alert">{error}</p>}
     <footer className="save-bar"><div><span className="save-bar-title">{draft.name || 'Piano senza nome'}</span><span>{filledDays}/7 giorni · {draft.patientId ? patients.find(p => p.id === draft.patientId)?.name : 'Nessun paziente selezionato'}</span></div><div className="save-actions"><button className="button secondary" disabled={saving} onClick={() => save()}><Save size={17} />{saving ? 'Salvataggio…' : 'Salva piano'}</button><button className="button" disabled={saving || !draft.patientId} title={!draft.patientId ? 'Seleziona prima un paziente' : undefined} onClick={() => save(true)}><Check size={18} />Assegna piano</button></div></footer>
-    {modal === 'patient' && <Modal title="Nuovo paziente" onClose={() => setModal(null)}><PatientForm onSaved={patient => { editDraft(d => { d.patientId = patient.id; d.status = 'draft' }); setModal(null) }} onCancel={() => setModal(null)} /></Modal>}
+    {modal === 'patient' && <Modal title="Nuovo paziente" onClose={() => setModal(null)}><LoadBoundary inline><Suspense fallback={<p role="status">Caricamento…</p>}><PatientForm onSaved={patient => { editDraft(d => { d.patientId = patient.id; d.status = 'draft' }); setModal(null) }} onCancel={() => setModal(null)} /></Suspense></LoadBoundary></Modal>}
     {modal === 'meal' && <Modal title="Aggiungi un pasto" onClose={() => setModal(null)}><form className="form-stack" onSubmit={e => { e.preventDefault(); if (!mealName.trim()) return; const meal = { id: id(), name: mealName.trim(), portions: [] }; updateVariant(v => { v.meals.push(meal) }); setMealId(meal.id); setModal(null) }}><label>Nome del pasto<input autoFocus required maxLength={60} value={mealName} onChange={e => setMealName(e.target.value)} placeholder="Es. Spuntino serale" /></label><button className="button">Aggiungi pasto</button></form></Modal>}
   </>
 }
