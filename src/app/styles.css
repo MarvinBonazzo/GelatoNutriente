@@ -221,7 +221,8 @@ main { padding: 36px 40px 0; max-width: 1500px; margin: 0 auto; min-height: calc
 .patient-generator-summary strong { color: #314e39; }
 .patient-generator-summary span { font-size: 13px; line-height: 1.5; }
 .generator-why { display: grid; gap: 8px; padding: 16px; border: 1px solid #d8e6da; border-radius: 10px; background: #fbfcf8; }
-.generator-why strong { color: #365f49; }
+.generator-why summary { color: #365f49; font-weight: 600; cursor: pointer; }
+.generator-why:not([open]) { padding-block: 12px; }
 .generator-why p { color: var(--muted); font-size: 13px; line-height: 1.65; }
 .generator-review { border: 1px solid var(--line); border-radius: 9px; padding: 13px 15px; }
 .generator-review summary { cursor: pointer; font-weight: 600; color: #48624f; }
@@ -248,7 +249,7 @@ main { padding: 36px 40px 0; max-width: 1500px; margin: 0 auto; min-height: calc
 .meal-tools { display: flex; align-items: center; gap: 4px; font-size: 14px; color: #627165; }.meal-tools small { font-size: 14px; }.meal-tools .icon-button { width: 28px; height: 28px; }
 .portion-row { display: flex; align-items: center; gap: 10px; padding: 11px 15px; border-bottom: 1px solid #f0f2ed; }
 .portion-name { flex: 1; min-width: 0; }.portion-name strong { display: block; font-weight: 500; font-size: 14px; line-height: 1.5; }.portion-name > span { display: block; margin-top: 2px; font-size: 14px; color: #666f64; }
-.grams { display: flex; flex-direction: row; align-items: center; gap: 5px; width: 71px; border: 1px solid #e2e7df; background: #fcfdfb; border-radius: 6px; padding-right: 8px; font-size: 14px; color: #647161; flex-shrink: 0; }.grams input { border: 0; background: transparent; min-height: 31px; font-size: 14px; padding: 4px 1px 4px 8px; text-align: right; }
+.grams { display: flex; flex-direction: row; align-items: center; gap: 5px; width: 71px; border: 1px solid #e2e7df; background: #fcfdfb; border-radius: 6px; padding-right: 8px; font-size: 14px; color: #647161; flex-shrink: 0; }.grams input { border: 0; background: transparent; min-height: 31px; font-size: 14px; padding: 4px 1px 4px 8px; text-align: right; }.grams:focus-within { border-color: #2f6b57; }.grams.invalid { border-color: #b3392b; background: #fdf3f1; }
 .portion-kcal { width: 55px; text-align: right; font-size: 14px; color: #647161; }.portion-kcal small { font-size: 14px; }.remove-portion { width: 24px; height: 31px; color: #637162; }
 .add-food { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; border: 0; padding: 11px; width: 100%; background: #fff; color: #5a735a; min-height: 40px; }.add-food:hover, .add-food.active { background: #f7faf5; }.add-food.active { color: #50724f; }
 .meal-empty { padding: 17px; color: var(--muted); font-size: 14px; }.read-grams { font-size: 14px; }

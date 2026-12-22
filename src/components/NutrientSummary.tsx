@@ -22,7 +22,7 @@ export const NutrientSummary = memo(function NutrientSummary({ nutrients, compac
       <div><span className="macro-label"><i className="dot carbs" />Carboidrati</span><strong>{format(nutrients.carbs, 1)} <small>g</small></strong><small className="macro-percent">Effettivi {format(percentages.carbs, 1)}% kcal{macroTargets && ` · target ${format(macroTargets.carbsPercent)}%`}</small></div>
       <div><span className="macro-label"><i className="dot fat" />Grassi</span><strong>{format(nutrients.fat, 1)} <small>g</small></strong><small className="macro-percent">Effettivi {format(percentages.fat, 1)}% kcal{macroTargets && ` · target ${format(macroTargets.fatPercent)}%`}</small></div>
     </div>
-    {!compact && <div className="macro-bar" aria-label="Ripartizione energetica dei macronutrienti">
+    {!compact && <div className="macro-bar" role="img" aria-label={`Ripartizione dell’energia: proteine ${format(percentages.protein)}%, carboidrati ${format(percentages.carbs)}%, grassi ${format(percentages.fat)}%`}>
       <span className="protein" style={{ width: `${percentages.protein}%` }} />
       <span className="carbs" style={{ width: `${percentages.carbs}%` }} />
       <span className="fat" style={{ width: `${percentages.fat}%` }} />
