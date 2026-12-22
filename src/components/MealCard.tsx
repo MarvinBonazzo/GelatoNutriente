@@ -24,7 +24,7 @@ export const MealCard = memo(function MealCard({ meal, active = false, readOnly 
   const Icon = meal.name === 'Colazione' ? Coffee : meal.name === 'Cena' ? Moon : meal.name === 'Pranzo' ? Utensils : Sun
   return <section className={`meal-card ${active ? 'selected' : ''}`} aria-label={meal.name}>
     <header className="meal-heading">
-      <div className="meal-title"><span className="meal-icon"><Icon size={19} /></span><h3>{meal.name}</h3><span className="meal-count">{meal.portions.length} alimenti</span></div>
+      <div className="meal-title"><span className="meal-icon"><Icon size={19} /></span><h3>{meal.name}</h3><span className="meal-count">{meal.portions.length} {meal.portions.length === 1 ? 'alimento' : 'alimenti'}</span></div>
       <div className="meal-tools"><span>{format(mealNutrients(meal).kcal)} <small>kcal</small></span>{!readOnly && <button className="icon-button muted" onClick={() => onRemove?.(meal)} aria-label={`Elimina pasto ${meal.name}`}><Trash2 size={16} /></button>}</div>
     </header>
     {meal.portions.map(portion => <div className="portion-block" key={portion.id}><div className="portion-row">
