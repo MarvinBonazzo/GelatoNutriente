@@ -5,6 +5,7 @@ import type { Meal } from '../domain/models'
 import { replaceFood } from '../domain/substitutions'
 import { useAppStore } from '../store/app-store'
 import { format } from '../domain/format'
+import { GramsField } from './GramsField'
 import { Modal } from './Modal'
 import { SubstituteDialog } from './SubstituteDialog'
 
@@ -28,7 +29,7 @@ export const MealCard = memo(function MealCard({ meal, active = false, readOnly 
     </header>
     {meal.portions.map(portion => <div className="portion-block" key={portion.id}><div className="portion-row">
       <div className="portion-name"><strong>{portion.foodSnapshot.name}</strong><span>{portion.foodSnapshot.preparation}</span></div>
-      {readOnly ? <span className="read-grams">{format(portion.grams, 1)} g</span> : <label className="grams"><input type="number" min="0.1" max="10000" step="0.1" value={portion.grams || ''} aria-label={`Grammi di ${portion.foodSnapshot.name}`} onChange={e => onChange?.({ ...meal, portions: meal.portions.map(p => p.id === portion.id ? { ...p, grams: Number(e.target.value) } : p) })} /><span>g</span></label>}
+      {readOnly ? <span className="read-grams">{format(portion.grams, 1)} g</span> : <GramsField grams={portion.grams} label={`Grammi di ${portion.foodSnapshot.name}`} onChange={grams => onChange?.({ ...meal, portions: meal.portions.map(p => p.id === portion.id ? { ...p, grams } : p) })} />}
       <span className="portion-kcal">{format(nutrientsForPortion(portion).kcal)} <small>kcal</small></span>
       {!readOnly && <button className="icon-button remove-portion" aria-label={`Rimuovi ${portion.foodSnapshot.name}`} onClick={() => onChange?.({ ...meal, portions: meal.portions.filter(p => p.id !== portion.id) })}><Trash2 size={15} /></button>}
     </div>
