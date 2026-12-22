@@ -8,6 +8,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   useLayoutEffect(() => {
     const dialog = ref.current
     dialog?.showModal()
+    // The browser would start from "Chiudi": forms start from their first field. Not on touch screens, where it would open the keyboard over the dialog.
+    if (window.matchMedia('(hover: hover)').matches) dialog?.querySelector<HTMLElement>('form :is(input, select, textarea):not([type=hidden], [type=checkbox], [type=radio], :disabled)')?.focus({ preventScroll: true })
     return () => dialog?.close()
   }, [])
   return <dialog ref={ref} className="modal" onCancel={onClose} aria-labelledby={titleId} onClick={event => { if (event.target === event.currentTarget) onClose() }}>

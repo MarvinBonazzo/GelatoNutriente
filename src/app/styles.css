@@ -221,7 +221,8 @@ main { padding: 36px 40px 0; max-width: 1500px; margin: 0 auto; min-height: calc
 .patient-generator-summary strong { color: #314e39; }
 .patient-generator-summary span { font-size: 13px; line-height: 1.5; }
 .generator-why { display: grid; gap: 8px; padding: 16px; border: 1px solid #d8e6da; border-radius: 10px; background: #fbfcf8; }
-.generator-why strong { color: #365f49; }
+.generator-why summary { color: #365f49; font-weight: 600; cursor: pointer; }
+.generator-why:not([open]) { padding-block: 12px; }
 .generator-why p { color: var(--muted); font-size: 13px; line-height: 1.65; }
 .generator-review { border: 1px solid var(--line); border-radius: 9px; padding: 13px 15px; }
 .generator-review summary { cursor: pointer; font-weight: 600; color: #48624f; }
